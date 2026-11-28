@@ -1303,7 +1303,11 @@
     x.fillStyle = C.gold; x.textBaseline = "middle"; x.textAlign = "center"; x.fillText(pill, W - P - pw / 2 + 1, 105);
     x.letterSpacing = "0px"; x.textAlign = "left";
     // headline: MUST-SEE HOOPS, with even space around the dash
-    font(900, 112, "Archivo", "condensed"); x.textBaseline = "alphabetic";
+    // Safari ignores fontStretch on canvas, so shrink the headline until it fits the width.
+    let hs = 112;
+    const headW = () => { font(900, hs, "Archivo", "condensed"); return ["MUST", "-", "SEE ", "HOOPS"].reduce((w, t) => w + x.measureText(t).width, 0) + 6; };
+    while (headW() > W - P * 2 && hs > 60) hs -= 2;
+    x.textBaseline = "alphabetic";
     let hx = P; const hy = 278;
     const part = (t, col, gap = 0) => { x.fillStyle = col; x.fillText(t, hx, hy); hx += x.measureText(t).width + gap; };
     part("MUST", C.text, 3); part("-", C.text, 3); part("SEE ", C.text); part("HOOPS", C.accent);
