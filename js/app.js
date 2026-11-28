@@ -438,7 +438,7 @@
    * ESPN names these in the game's notes, but it uses the same field for small conference challenges
    * played on campus, so a game counts only if it's a named event, at a neutral site, with a Top 25 team.
    */
-  const showcaseName = (g) => (g.league === "ncaa" && g.away && g.neutral && g.note && (g.home.rank || g.away.rank) ? g.note : "");
+  const showcaseName = (g) => (g.league === "ncaa" && g.away && g.note && (g.home.rank || g.away.rank) ? g.note : "");
   const eventTag = (g, cls = "event-tag") => {
     const name = showcaseName(g);
     return name ? `<span class="${cls}">${ICON.trophy}${esc(name)}</span>` : "";
