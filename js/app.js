@@ -1222,10 +1222,234 @@
     }
     if (e.target.closest("[data-st-follow]")) { const f = $("#schedFind"); f?.focus(); f?.scrollIntoView({ block: "center", behavior: "smooth" }); }
   });
+  // ---------- Share games: a social image (1080×1350) and a copy-ready list ----------
+  const SH_SHORT = { "Big Ten Network": "BTN", "CBS Sports Network": "CBSSN", "SEC Network": "SECN", "SEC Network+": "SECN+", "ACC Network": "ACCN",
+    "Summit League Network": "Summit", "Patriot League Network": "Patriot", "Regional Sports Network": "RSN", "Scripps Sports": "Scripps",
+    "WNBA League Pass": "League Pass", "Midco Sports Plus": "Midco+", "NEC Front Row": "NEC", "Courtside 1891": "Courtside", "BDG Sports Live": "BDG Live" };
+  const shChanRaw = (n) => n.replace(/ Sports Live$/, " Live");
+  const shChan = (g) => { const p = g.platforms[0]; return p ? (SH_SHORT[p.name] || shChanRaw(p.name)) : "TBA"; };
+  const shTime = (g) => g.timeValid === false ? "TBA" : g.date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(/\s?([AP])M$/i, (_, x) => x.toLowerCase());
+  const shZone = () => { try { return new Intl.DateTimeFormat("en-US", { timeZoneName: "short" }).formatToParts(new Date()).find((p) => p.type === "timeZoneName")?.value || ""; } catch { return ""; } };
+  const shDay = (d) => d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  const shSep = (g) => (g.neutral ? "vs" : "@");
+  const SH_PER = 8; // games per image
+  let shSel = new Set(), shPreset = "ranked";
+
+  function sharePool() {
+    const end = Date.now() + 7 * 86400000;
+    return state.games.filter((g) => !g.tba && g.away && g.state === "pre" && g.date <= end && (state.league === "all" || g.league === state.league))
+      .sort((a, b) => a.date - b.date);
+  }
+  function sharePreset(key, pool) {
+    const today = dayKey(new Date());
+    const mine = (g) => [g.away, g.home].some((t) => t?.id && state.favs.has(`${g.league}:${t.id}`));
+    const pick = {
+      ranked: (g) => g.home.rank || g.away.rank,
+      top25: (g) => g.home.rank && g.away.rank,
+      mine,
+      today: (g) => dayKey(g.date) === today,
+    }[key] || (() => false);
+    return pool.filter(pick).slice(0, SH_PER).map((g) => g.id);
+  }
+  const shGames = () => sharePool().filter((g) => shSel.has(g.id));
+
+  function shareText(games) {
+    const tz = shZone();
+    const rk = (t) => (t.rank ? `#${t.rank} ` : "");
+    let out = `🏀 MUST-SEE WOMEN'S BASKETBALL 🔥${tz ? ` (All times ${tz})` : ""}\n`, day = "";
+    for (const g of games) {
+      const d = shDay(g.date);
+      if (d !== day) { out += `${d}\n`; day = d; }
+      out += `• ${rk(g.away)}${g.away.short} ${shSep(g)} ${rk(g.home)}${g.home.short} | ${shTime(g)} (${shChan(g)})\n`;
+    }
+    return out + `📺 Where to watch: thetipoffguide.com`;
+  }
+
+  const shImgCache = new Map();
+  function shLoad(src) {
+    if (!src) return Promise.resolve(null);
+    if (!shImgCache.has(src)) shImgCache.set(src, new Promise((res) => {
+      const im = new Image(); im.crossOrigin = "anonymous"; im.decoding = "async";
+      im.onload = () => res(im); im.onerror = () => res(null); im.src = src;
+    }));
+    return shImgCache.get(src);
+  }
+  function shPages(games) {
+    const pages = [];
+    const per = Math.ceil(games.length / Math.ceil(games.length / SH_PER)); // split evenly, e.g. 9 → 5 + 4
+    for (let i = 0; i < games.length; i += per) pages.push(games.slice(i, i + per));
+    return pages;
+  }
+  /** Draw one 1080×1350 image. */
+  async function drawShare(games, page, total) {
+    const W = 1080, H = 1350, P = 72;
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const x = c.getContext("2d");
+    try { await Promise.all([document.fonts.load('900 112px "Archivo"'), document.fonts.load('800 32px "Archivo"'), document.fonts.load('700 30px "Inter"')]); } catch { /* fonts optional */ }
+    const [mark, ...logos] = await Promise.all([shLoad("/assets/brand/tipoff-wordmark.png"), ...games.flatMap((g) => [shLoad(g.away.logo), shLoad(g.home.logo)])]);
+    const C = { bg: "#0a0a0c", s1: "#16161a", s2: "#24242b", line: "#2a2a31", text: "#f5f5f7", muted: "#9a9aa3", accent: "#fa4e02", gold: "#e8d5a3" };
+    const font = (w, s, fam = "Archivo", stretch = "normal") => { x.font = `${w} ${s}px "${fam}", "Helvetica Neue", Arial, sans-serif`; try { x.fontStretch = stretch; } catch { /* older browsers */ } };
+    const rr = (X, Y, w, h, r) => { x.beginPath(); x.roundRect ? x.roundRect(X, Y, w, h, r) : x.rect(X, Y, w, h); };
+    x.fillStyle = C.bg; x.fillRect(0, 0, W, H);
+    const glow = x.createRadialGradient(W - 80, 60, 0, W - 80, 60, 560);
+    glow.addColorStop(0, "rgba(250,78,2,.24)"); glow.addColorStop(1, "rgba(250,78,2,0)");
+    x.fillStyle = glow; x.fillRect(0, 0, W, H);
+    // top: wordmark + time zone pill
+    if (mark) { const h = 64, w = mark.width * (h / mark.height); x.drawImage(mark, P, 72, w, h); }
+    const tz = shZone(), pill = `ALL TIMES ${tz}`.trim();
+    font(800, 22); x.letterSpacing = "3px";
+    const pw = x.measureText(pill).width + 48;
+    x.strokeStyle = "rgba(232,213,163,.45)"; x.lineWidth = 2; rr(W - P - pw, 78, pw, 52, 26); x.stroke();
+    x.fillStyle = C.gold; x.textBaseline = "middle"; x.textAlign = "center"; x.fillText(pill, W - P - pw / 2 + 1, 105);
+    x.letterSpacing = "0px"; x.textAlign = "left";
+    // headline: MUST-SEE HOOPS, with even space around the dash
+    font(900, 112, "Archivo", "condensed"); x.textBaseline = "alphabetic";
+    let hx = P; const hy = 278;
+    const part = (t, col, gap = 0) => { x.fillStyle = col; x.fillText(t, hx, hy); hx += x.measureText(t).width + gap; };
+    part("MUST", C.text, 3); part("-", C.text, 3); part("SEE ", C.text); part("HOOPS", C.accent);
+    font(500, 28, "Inter"); x.fillStyle = C.muted;
+    const first = games[0].date, last = games[games.length - 1].date;
+    const range = dayKey(first) === dayKey(last) ? shDay(first) : `${first.toLocaleDateString("en-US", { month: "short", day: "numeric" })} – ${last.toLocaleDateString("en-US", { month: "short", day: "numeric" })}`;
+    x.fillText(`Top women's basketball games · ${range}${total > 1 ? ` · ${page}/${total}` : ""}`, P, 330);
+    // games by day
+    let y = 372, day = "", li = 0;
+    const rowH = 84, nameMax = W - P * 2 - 48 - 130 - 170;
+    for (const g of games) {
+      const d = shDay(g.date);
+      if (d !== day) {
+        day = d; y += 26;
+        font(800, 24); x.letterSpacing = "3px"; x.fillStyle = C.accent; x.textBaseline = "middle";
+        x.fillText(d.toUpperCase(), P, y + 12); x.letterSpacing = "0px"; y += 36;
+      }
+      x.fillStyle = C.s1; rr(P, y, W - P * 2, rowH - 10, 20); x.fill();
+      const cy = y + (rowH - 10) / 2;
+      // fit names: full short names, then abbreviations, then a smaller size
+      const label = (t, abbr) => (abbr ? t.abbr || t.short : t.short).toUpperCase();
+      const teamW = (t, abbr, s) => { font(800, s, "Archivo", "semi-condensed"); let w = 46 + 12 + x.measureText(label(t, abbr)).width; if (t.rank) { font(800, 22); w += x.measureText(String(t.rank)).width + 8; } return w; };
+      let abbr = false, size = 32;
+      const total2 = () => teamW(g.away, abbr, size) + teamW(g.home, abbr, size) + 60;
+      if (total2() > nameMax) abbr = true;
+      while (total2() > nameMax && size > 24) size -= 2;
+      let nx = P + 24;
+      const team = (t, logo) => {
+        if (logo) { const s = 46, r = Math.min(s / logo.width, s / logo.height); x.drawImage(logo, nx + (s - logo.width * r) / 2, cy - (logo.height * r) / 2, logo.width * r, logo.height * r); }
+        nx += 46 + 12;
+        if (t.rank) { font(800, 22); x.fillStyle = C.gold; x.fillText(String(t.rank), nx, cy - 6); nx += x.measureText(String(t.rank)).width + 8; }
+        font(800, size, "Archivo", "semi-condensed"); x.fillStyle = C.text; x.fillText(label(t, abbr), nx, cy + 2); nx += x.measureText(label(t, abbr)).width;
+      };
+      x.textBaseline = "middle";
+      team(g.away, logos[li * 2]);
+      font(600, 22, "Inter"); x.fillStyle = C.muted; nx += 16; x.fillText(shSep(g), nx, cy + 1); nx += x.measureText(shSep(g)).width + 16;
+      team(g.home, logos[li * 2 + 1]);
+      // channel badge, then time to its left
+      const ch = shChan(g);
+      font(800, 22); const bw = Math.min(200, x.measureText(ch).width + 32);
+      x.fillStyle = C.s2; rr(W - P - 24 - bw, cy - 22, bw, 44, 12); x.fill();
+      x.fillStyle = C.text; x.textAlign = "center"; x.fillText(ch, W - P - 24 - bw / 2, cy + 1, bw - 16);
+      font(700, 30, "Inter"); x.textAlign = "right"; x.fillText(shTime(g), W - P - 24 - bw - 24, cy + 1); x.textAlign = "left";
+      y += rowH; li++;
+    }
+    // footer
+    x.fillStyle = C.line; x.fillRect(P, H - 120, W - P * 2, 2);
+    x.textBaseline = "middle"; font(600, 26, "Inter"); x.fillStyle = C.muted; x.fillText("Where to watch every game", P, H - 70);
+    font(700, 26, "Inter"); x.fillStyle = C.text; x.textAlign = "right"; x.fillText("thetipoffguide.com", W - P, H - 70); x.textAlign = "left";
+    return c;
+  }
+
+  let shToken = 0, shCanvases = [];
+  async function renderSharePreview() {
+    const box = $("#shPreview"); if (!box) return;
+    const games = shGames(), token = ++shToken;
+    $("#shCount").textContent = `${games.length} game${games.length === 1 ? "" : "s"}${games.length > SH_PER ? ` · ${Math.ceil(games.length / SH_PER)} images` : ""}`;
+    const txt = shareText(games); $("#shText").value = games.length ? txt : "";
+    const n = txt.length; $("#shChars").textContent = games.length ? `${n} characters${n > 500 ? " · over Threads' 500 limit" : ""}` : "";
+    $$("[data-sh-act]").forEach((b) => { b.disabled = !games.length; });
+    if (!games.length) { shCanvases = []; box.innerHTML = `<p class="sh-empty">Pick games below to build your image.</p>`; return; }
+    box.classList.add("is-busy");
+    const pages = shPages(games);
+    const canvases = await Promise.all(pages.map((p, i) => drawShare(p, i + 1, pages.length)));
+    if (token !== shToken) return;
+    shCanvases = canvases;
+    box.classList.remove("is-busy");
+    box.innerHTML = canvases.map((cv, i) => `<img src="${cv.toDataURL("image/png")}" alt="Share image ${i + 1} of ${canvases.length}: must-see women's basketball games" width="1080" height="1350">`).join("");
+  }
+  function shareListHTML() {
+    const pool = sharePool();
+    if (!pool.length) return `<p class="sh-empty">No upcoming games this week.</p>`;
+    let html = "", day = "";
+    for (const g of pool) {
+      const d = dayLabel(g.date);
+      if (d !== day) { html += `<li class="sh-day">${esc(d)}</li>`; day = d; }
+      const rk = (t) => (t.rank ? `<span class="rk">${t.rank}</span>` : "");
+      html += `<li><label class="sh-g"><input type="checkbox" data-sh-game="${esc(g.id)}"${shSel.has(g.id) ? " checked" : ""}>
+        <span class="sh-m">${rk(g.away)}${esc(g.away.short)} <i>${shSep(g)}</i> ${rk(g.home)}${esc(g.home.short)}</span>
+        <span class="sh-w">${esc(shTime(g))} · ${esc(shChan(g))}</span></label></li>`;
+    }
+    return `<ul class="sh-list">${html}</ul>`;
+  }
+  function openShare() {
+    const pool = sharePool();
+    shPreset = state.favs.size && !pool.some((g) => g.home.rank || g.away.rank) ? "mine" : "ranked";
+    shSel = new Set(sharePreset(shPreset, pool));
+    const chip = (k, label) => `<button type="button" class="chip" data-sh-preset="${k}" aria-pressed="${shPreset === k}">${label}</button>`;
+    openModal(`<div class="sh">
+      <h2 id="modalTitle" class="sh-title">Share games</h2>
+      <p class="sh-sub">Make an image or a ready-to-paste list for Threads, Instagram or X.</p>
+      <div class="sh-preview" id="shPreview"></div>
+      <div class="sh-actions">
+        <button type="button" class="btn btn-primary" data-sh-act="share">${ICON.share}Share image</button>
+        <button type="button" class="btn btn-ghost" data-sh-act="save">Save image</button>
+        <button type="button" class="btn btn-ghost" data-sh-act="copy">Copy text</button>
+      </div>
+      <details class="sh-textbox"><summary>See the text</summary><textarea id="shText" rows="8" readonly aria-label="Text to share"></textarea><small id="shChars"></small></details>
+      <div class="sh-presets" role="group" aria-label="Quick picks">${chip("ranked", "Ranked teams")}${chip("top25", "Top 25 vs Top 25")}${state.favs.size ? chip("mine", "My teams") : ""}${chip("today", "Today")}</div>
+      <p class="sh-count"><span id="shCount" aria-live="polite"></span> · <button type="button" class="sh-clear" data-sh-preset="none">Clear</button></p>
+      <div id="shList">${shareListHTML()}</div>
+    </div>`, "Share Women's Basketball Games");
+    renderSharePreview();
+  }
+  const shFile = (cv, i) => new Promise((res) => cv.toBlob((b) => res(new File([b], `the-tip-off-must-see-${i + 1}.png`, { type: "image/png" })), "image/png"));
+  async function shareAction(kind) {
+    const games = shGames(); if (!games.length) return;
+    if (kind === "copy") {
+      try { await navigator.clipboard.writeText(shareText(games)); toast("Copied. Paste it into your post"); }
+      catch { const t = $("#shText"); t.closest("details").open = true; t.select(); toast("Select the text and copy it"); }
+      return;
+    }
+    if (!shCanvases.length) await renderSharePreview();
+    const files = await Promise.all(shCanvases.map(shFile));
+    if (kind === "share" && navigator.canShare?.({ files })) {
+      try { await navigator.share({ files, title: "Must-see women's basketball", text: "Where to watch: thetipoffguide.com" }); } catch { /* cancelled */ }
+      return;
+    }
+    files.forEach((f) => { const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });
+    toast(files.length > 1 ? `Saved ${files.length} images` : "Image saved");
+  }
+  let shTimer = 0;
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-share-open]")) return openShare();
+    const pr = e.target.closest("[data-sh-preset]");
+    if (pr) {
+      shPreset = pr.dataset.shPreset;
+      shSel = new Set(sharePreset(shPreset, sharePool()));
+      $$("[data-sh-preset]").forEach((b) => b.setAttribute("aria-pressed", String(b === pr)));
+      $("#shList").innerHTML = shareListHTML();
+      return renderSharePreview();
+    }
+    const act = e.target.closest("[data-sh-act]");
+    if (act) shareAction(act.dataset.shAct);
+  });
+  document.addEventListener("change", (e) => {
+    const cb = e.target.closest?.("[data-sh-game]"); if (!cb) return;
+    cb.checked ? shSel.add(cb.dataset.shGame) : shSel.delete(cb.dataset.shGame);
+    $$("[data-sh-preset]").forEach((b) => b.setAttribute("aria-pressed", "false"));
+    clearTimeout(shTimer); shTimer = setTimeout(renderSharePreview, 150);
+  });
+
   function scheduleHTML() {
     if (!schedGames.some((g) => g.away)) return "";
     return `<section class="sched-sec" id="schedule" aria-labelledby="schedTitle">
-      ${secHead("Schedule", `Times in ${tzName()}`).replace("<h2>", '<h2 id="schedTitle">')}
+      ${secHead("Schedule", `Times in ${tzName()}`, { action: `<button type="button" class="sh-open" data-share-open>${ICON.share}Share games</button>` }).replace("<h2>", '<h2 id="schedTitle">')}
       <div class="sched-tools">
       <div class="sched-find">
         <div class="sched-find-box">
