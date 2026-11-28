@@ -1248,8 +1248,14 @@
       top25: (g) => g.home.rank && g.away.rank,
       mine,
       today: (g) => dayKey(g.date) === today,
-    }[key] || (() => false);
-    return pool.filter(pick).slice(0, SH_PER).map((g) => g.id);
+    }[key] || (key.startsWith("ev:") ? (g) => g.note && eventBase(g.note) === key.slice(3) : () => false);
+    return pool.filter(pick).slice(0, key.startsWith("ev:") ? 24 : SH_PER).map((g) => g.id);
+  }
+  /** Named events (tournaments, classics) with games in the share window, most games first. */
+  function shEvents(pool) {
+    const n = new Map();
+    for (const g of pool) if (g.note) { const k = eventBase(g.note); n.set(k, (n.get(k) || 0) + 1); }
+    return [...n].filter(([, c]) => c >= 2).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([k]) => k);
   }
   const shGames = () => sharePool().filter((g) => shSel.has(g.id));
 
@@ -1327,7 +1333,9 @@
     font(500, 28, "Inter"); x.fillStyle = C.muted;
     const first = games[0].date, last = games[games.length - 1].date;
     const range = dayKey(first) === dayKey(last) ? shDay(first) : `${first.toLocaleDateString("en-US", { month: "short", day: "numeric" })} – ${last.toLocaleDateString("en-US", { month: "short", day: "numeric" })}`;
-    x.fillText(`Top women's basketball games · ${range}${total > 1 ? ` · ${page}/${total}` : ""}`, P, 330);
+    const evs = new Set(games.map((g) => (g.note ? eventBase(g.note) : "")));
+    const lead = evs.size === 1 && [...evs][0] ? [...evs][0] : "Top women's basketball games";
+    x.fillText(`${lead} · ${range}${total > 1 ? ` · ${page}/${total}` : ""}`, P, 330, W - P * 2);
     // games by day
     let y = 372, day = "", li = 0;
     const rowH = 84, nameMax = W - P * 2 - 48 - 130 - 170;
@@ -1412,7 +1420,7 @@
     shSel = new Set(sharePreset(shPreset, pool));
     const opt = (k, label) => `<option value="${k}"${shPreset === k ? " selected" : ""}>${label}</option>`;
     const picker = `<label class="sched-conf sh-pick"><span class="sr-only">Choose which games to share</span><select id="shPreset">
-      ${opt("ranked", "Ranked teams")}${opt("top25", "Top 25 vs Top 25")}${state.favs.size ? opt("mine", "My teams") : ""}${opt("today", "Today")}<option value="custom"${shPreset === "custom" ? " selected" : ""} hidden>Custom selection</option>
+      ${opt("ranked", "Ranked teams")}${opt("top25", "Top 25 vs Top 25")}${state.favs.size ? opt("mine", "My teams") : ""}${opt("today", "Today")}${shEvents(pool).length ? `<optgroup label="Events">${shEvents(pool).map((n) => opt(`ev:${esc(n)}`, esc(n))).join("")}</optgroup>` : ""}<option value="custom"${shPreset === "custom" ? " selected" : ""} hidden>Custom selection</option>
     </select></label>`;
     openModal(`<div class="sh">
       <h2 id="modalTitle" class="sh-title">Share games</h2>
