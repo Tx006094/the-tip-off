@@ -1712,3 +1712,8 @@ html { -webkit-tap-highlight-color: transparent; }
 .sh-pick select { width: 100%; }
 .sh-textbox[hidden] { display: none; }
 .sh-textbox textarea { margin-top: 0; }
+@media (min-width: 700px) {
+  .pc-top .pw-tag { top: 14px; right: 60px; height: 36px; box-sizing: border-box; padding: 0 16px 0 13px; gap: 7px; font-size: 15px; }
+  .pc-top .pw-tag .flame { width: 18px; height: 18px; }
+  .pc-top > img:first-child:not(.pc-shot), .pc-top > .mono { width: 48px !important; height: 48px; }
+}
