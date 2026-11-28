@@ -250,8 +250,11 @@
 
   /** ESPN sometimes lists a channel for only one game of an event. Games at the same event and
    *  venue borrow it; SEC home games with nothing listed fall back to SEC Network+. */
+  const eventBase = (n) => n.replace(/\s*[-–—]\s*(Consolation|Championship|Final|Semifinal|Third Place|1st Round|First Round).*$/i, "");
+  const SHOWCASE_EVENTS = new Set(); // named events where at least one game has a ranked team
   function fillMissingChannels(all) {
-    const evKey = (g) => g.note && g.venue ? `${g.note.replace(/\s*[-–—]\s*(Consolation|Championship|Final|Semifinal|Third Place|1st Round|First Round).*$/i, "")}|${g.venue}` : "";
+    const evKey = (g) => g.note && g.venue ? `${eventBase(g.note)}|${g.venue}` : "";
+    for (const g of all) if (g.league === "ncaa" && g.note && (g.home?.rank || g.away?.rank)) SHOWCASE_EVENTS.add(eventBase(g.note));
     const known = new Map();
     for (const g of all) { const k = evKey(g); if (k && g.us.length && !known.has(k)) known.set(k, g); }
     for (const g of all) {
@@ -438,7 +441,7 @@
    * ESPN names these in the game's notes, but it uses the same field for small conference challenges
    * played on campus, so a game counts only if it's a named event, at a neutral site, with a Top 25 team.
    */
-  const showcaseName = (g) => (g.league === "ncaa" && g.away && g.note && (g.home.rank || g.away.rank) ? g.note : "");
+  const showcaseName = (g) => (g.league === "ncaa" && g.away && g.note && (g.home.rank || g.away.rank || SHOWCASE_EVENTS.has(eventBase(g.note))) ? g.note : "");
   const eventTag = (g, cls = "event-tag") => {
     const name = showcaseName(g);
     return name ? `<span class="${cls}">${ICON.trophy}${esc(name)}</span>` : "";
