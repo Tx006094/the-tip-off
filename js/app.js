@@ -1277,11 +1277,21 @@
     }));
     return shImgCache.get(src);
   }
+  /** Split games into images by the room they take: each day header and each game row use space. */
+  const SH_ROOM = 830, SH_DAY = 62, SH_ROW = 84;
+  function shHeight(games) {
+    return new Set(games.map((g) => shDay(g.date))).size * SH_DAY + games.length * SH_ROW;
+  }
   function shPages(games) {
-    const pages = [];
-    const per = Math.ceil(games.length / Math.ceil(games.length / SH_PER)); // split evenly, e.g. 9 → 5 + 4
-    for (let i = 0; i < games.length; i += per) pages.push(games.slice(i, i + per));
-    return pages;
+    const fits = (list) => list.length <= SH_PER && shHeight(list) <= SH_ROOM;
+    let n = 1;
+    while (true) {
+      // try splitting evenly into n images; add one more image until every image fits
+      const per = Math.ceil(games.length / n), pages = [];
+      for (let i = 0; i < games.length; i += per) pages.push(games.slice(i, i + per));
+      if (pages.every(fits) || n >= games.length) return pages;
+      n++;
+    }
   }
   /** Draw one 1080×1350 image. */
   async function drawShare(games, page, total) {
@@ -1367,7 +1377,7 @@
   async function renderSharePreview() {
     const box = $("#shPreview"); if (!box) return;
     const games = shGames(), token = ++shToken;
-    $("#shCount").textContent = `${games.length} game${games.length === 1 ? "" : "s"}${games.length > SH_PER ? ` · ${Math.ceil(games.length / SH_PER)} images` : ""}`;
+    $("#shCount").textContent = `${games.length} game${games.length === 1 ? "" : "s"}${shPages(games).length > 1 ? ` · ${shPages(games).length} images` : ""}`;
     const txt = shareText(games), ta = $("#shText"); ta.value = games.length ? txt : ""; shFit();
     const n = txt.length; $("#shChars").textContent = games.length ? `${n} characters${n > 500 ? " · over Threads' 500 limit" : ""}` : "";
     $$("[data-sh-act]").forEach((b) => { b.disabled = !games.length; });
@@ -1400,7 +1410,10 @@
     const pool = sharePool();
     shPreset = state.favs.size && !pool.some((g) => g.home.rank || g.away.rank) ? "mine" : "ranked";
     shSel = new Set(sharePreset(shPreset, pool));
-    const chip = (k, label) => `<button type="button" class="chip" data-sh-preset="${k}" aria-pressed="${shPreset === k}">${label}</button>`;
+    const opt = (k, label) => `<option value="${k}"${shPreset === k ? " selected" : ""}>${label}</option>`;
+    const picker = `<label class="sched-conf sh-pick"><span class="sr-only">Choose which games to share</span><select id="shPreset">
+      ${opt("ranked", "Ranked teams")}${opt("top25", "Top 25 vs Top 25")}${state.favs.size ? opt("mine", "My teams") : ""}${opt("today", "Today")}<option value="custom"${shPreset === "custom" ? " selected" : ""} hidden>Your picks</option>
+    </select></label>`;
     openModal(`<div class="sh">
       <h2 id="modalTitle" class="sh-title">Share games</h2>
       <p class="sh-sub">Make an image or a ready-to-paste list for Threads, Instagram or X.</p>
@@ -1411,8 +1424,8 @@
         <button type="button" class="btn btn-ghost" data-sh-act="copy">Copy text</button>
       </div>
       <details class="sh-textbox"><summary>See the text</summary><textarea id="shText" rows="8" readonly aria-label="Text to share"></textarea><small id="shChars"></small></details>
-      <div class="sh-presets" role="group" aria-label="Quick picks">${chip("ranked", "Ranked teams")}${chip("top25", "Top 25 vs Top 25")}${state.favs.size ? chip("mine", "My teams") : ""}${chip("today", "Today")}</div>
-      <p class="sh-count"><span id="shCount" aria-live="polite"></span> · <button type="button" class="sh-clear" data-sh-preset="none">Clear</button></p>
+      ${picker}
+      <p class="sh-count"><span id="shCount" aria-live="polite"></span> · <button type="button" class="sh-clear" data-sh-clear>Clear</button></p>
       <div id="shList">${shareListHTML()}</div>
     </div>`, "Share Women's Basketball Games");
     renderSharePreview();
@@ -1437,21 +1450,20 @@
   let shTimer = 0;
   document.addEventListener("click", (e) => {
     if (e.target.closest("[data-share-open]")) return openShare();
-    const pr = e.target.closest("[data-sh-preset]");
-    if (pr) {
-      shPreset = pr.dataset.shPreset;
-      shSel = new Set(sharePreset(shPreset, sharePool()));
-      $$("[data-sh-preset]").forEach((b) => b.setAttribute("aria-pressed", String(b === pr)));
-      $("#shList").innerHTML = shareListHTML();
-      return renderSharePreview();
-    }
+    if (e.target.closest("[data-sh-clear]")) { shPreset = "custom"; shSel.clear(); $("#shPreset").value = "custom"; $("#shList").innerHTML = shareListHTML(); return renderSharePreview(); }
     const act = e.target.closest("[data-sh-act]");
     if (act) shareAction(act.dataset.shAct);
   });
   document.addEventListener("change", (e) => {
+    if (e.target.id === "shPreset") {
+      shPreset = e.target.value;
+      shSel = new Set(sharePreset(shPreset, sharePool()));
+      $("#shList").innerHTML = shareListHTML();
+      return renderSharePreview();
+    }
     const cb = e.target.closest?.("[data-sh-game]"); if (!cb) return;
     cb.checked ? shSel.add(cb.dataset.shGame) : shSel.delete(cb.dataset.shGame);
-    $$("[data-sh-preset]").forEach((b) => b.setAttribute("aria-pressed", "false"));
+    shPreset = "custom"; $("#shPreset").value = "custom";
     clearTimeout(shTimer); shTimer = setTimeout(renderSharePreview, 150);
   });
 
