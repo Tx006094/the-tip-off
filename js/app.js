@@ -1419,7 +1419,7 @@
     if (!shCanvases.length) await renderSharePreview();
     const files = await Promise.all(shCanvases.map(shFile));
     if (kind === "share" && navigator.canShare?.({ files })) {
-      try { await navigator.share({ files, title: "Must-see women's basketball", text: "Where to watch: thetipoffguide.com" }); } catch { /* cancelled */ }
+      try { await navigator.share({ files }); } catch { /* cancelled */ } // files only: Instagram, Threads and X hide when text is attached
       return;
     }
     files.forEach((f) => { const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });
