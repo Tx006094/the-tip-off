@@ -1412,7 +1412,7 @@
     shSel = new Set(sharePreset(shPreset, pool));
     const opt = (k, label) => `<option value="${k}"${shPreset === k ? " selected" : ""}>${label}</option>`;
     const picker = `<label class="sched-conf sh-pick"><span class="sr-only">Choose which games to share</span><select id="shPreset">
-      ${opt("ranked", "Ranked teams")}${opt("top25", "Top 25 vs Top 25")}${state.favs.size ? opt("mine", "My teams") : ""}${opt("today", "Today")}<option value="custom"${shPreset === "custom" ? " selected" : ""} hidden>Your picks</option>
+      ${opt("ranked", "Ranked teams")}${opt("top25", "Top 25 vs Top 25")}${state.favs.size ? opt("mine", "My teams") : ""}${opt("today", "Today")}<option value="custom"${shPreset === "custom" ? " selected" : ""} hidden>Custom selection</option>
     </select></label>`;
     openModal(`<div class="sh">
       <h2 id="modalTitle" class="sh-title">Share games</h2>
@@ -1423,7 +1423,7 @@
         <button type="button" class="btn btn-ghost" data-sh-act="save">Save image</button>
         <button type="button" class="btn btn-ghost" data-sh-act="copy">Copy text</button>
       </div>
-      <details class="sh-textbox"><summary>See the text</summary><textarea id="shText" rows="8" readonly aria-label="Text to share"></textarea><small id="shChars"></small></details>
+      <div class="sh-textbox" id="shTextBox" hidden><textarea id="shText" rows="8" readonly aria-label="Text to share"></textarea><small id="shChars"></small></div>
       ${picker}
       <p class="sh-count"><span id="shCount" aria-live="polite"></span> · <button type="button" class="sh-clear" data-sh-clear>Clear</button></p>
       <div id="shList">${shareListHTML()}</div>
@@ -1434,8 +1434,9 @@
   async function shareAction(kind) {
     const games = shGames(); if (!games.length) return;
     if (kind === "copy") {
+      const box = $("#shTextBox"); box.hidden = false; shFit(); box.scrollIntoView({ block: "nearest", behavior: "smooth" });
       try { await navigator.clipboard.writeText(shareText(games)); toast("Copied. Paste it into your post"); }
-      catch { const t = $("#shText"); t.closest("details").open = true; t.select(); toast("Select the text and copy it"); }
+      catch { $("#shText").select(); toast("Select the text and copy it"); }
       return;
     }
     if (!shCanvases.length) await renderSharePreview();

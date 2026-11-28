@@ -1710,3 +1710,5 @@ html { -webkit-tap-highlight-color: transparent; }
 .sh-textbox textarea { font-size: 14px; }
 .sh-pick { display: block; width: 100%; max-width: 460px; margin: 0 auto; }
 .sh-pick select { width: 100%; }
+.sh-textbox[hidden] { display: none; }
+.sh-textbox textarea { margin-top: 0; }
