@@ -248,6 +248,20 @@
     });
   }
 
+  /** ESPN sometimes lists a channel for only one game of an event. Games at the same event and
+   *  venue borrow it; SEC home games with nothing listed fall back to SEC Network+. */
+  function fillMissingChannels(all) {
+    const evKey = (g) => g.note && g.venue ? `${g.note.replace(/\s*[-–—]\s*(Consolation|Championship|Final|Semifinal|Third Place|1st Round|First Round).*$/i, "")}|${g.venue}` : "";
+    const known = new Map();
+    for (const g of all) { const k = evKey(g); if (k && g.us.length && !known.has(k)) known.set(k, g); }
+    for (const g of all) {
+      if (g.us.length || g.league !== "ncaa") continue;
+      const src = known.get(evKey(g));
+      if (src) { g.us = src.us; continue; }
+      if (g.home?.conf === "23" && !g.neutral) g.us = dedupePlatforms(["SECN+"]);
+    }
+  }
+
   async function getJSON(url) {
     const r = await fetch(url);
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -270,6 +284,7 @@
       }
     }
     const all = (await Promise.all(jobs)).flat().filter(Boolean);
+    fillMissingChannels(all);
     return { games: [...new Map(all.map((g) => [g.id, g])).values()], failed: total > 0 && ok === 0 };
   }
 
