@@ -1704,3 +1704,7 @@ html { -webkit-tap-highlight-color: transparent; }
 .sh-presets .chip { justify-content: center; }
 .sh-presets .chip:only-child, .sh-presets .chip:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .sh-clear { padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.sh-textbox textarea { font: 15px/1.65 var(--font-body, Inter), system-ui, sans-serif; padding: 14px 16px; }
+.sh-textbox textarea { resize: none; overflow: hidden; }
+.sh-textbox small { display: block; text-align: center; margin-top: 6px; }
+.sh-textbox textarea { font-size: 14px; }

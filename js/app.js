@@ -1256,13 +1256,16 @@
   function shareText(games) {
     const tz = shZone();
     const rk = (t) => (t.rank ? `#${t.rank} ` : "");
-    let out = `🏀 MUST-SEE WOMEN'S BASKETBALL 🔥${tz ? ` (All times ${tz})` : ""}\n`, day = "";
+    const lines = ["🏀 MUST-SEE WOMEN'S BASKETBALL 🔥"];
+    if (tz) lines.push(`All times ${tz}`);
+    let day = "";
     for (const g of games) {
-      const d = shDay(g.date);
-      if (d !== day) { out += `${d}\n`; day = d; }
-      out += `• ${rk(g.away)}${g.away.short} ${shSep(g)} ${rk(g.home)}${g.home.short} | ${shTime(g)} (${shChan(g)})\n`;
+      const d = shDay(g.date).toUpperCase();
+      if (d !== day) { lines.push("", `📅 ${d}`); day = d; }
+      lines.push(`${shTime(g)} · ${rk(g.away)}${g.away.short} ${shSep(g)} ${rk(g.home)}${g.home.short} (${shChan(g)})`);
     }
-    return out + `📺 Where to watch: thetipoffguide.com`;
+    lines.push("", "📺 Where to watch: thetipoffguide.com");
+    return lines.join("\n");
   }
 
   const shImgCache = new Map();
@@ -1365,7 +1368,7 @@
     const box = $("#shPreview"); if (!box) return;
     const games = shGames(), token = ++shToken;
     $("#shCount").textContent = `${games.length} game${games.length === 1 ? "" : "s"}${games.length > SH_PER ? ` · ${Math.ceil(games.length / SH_PER)} images` : ""}`;
-    const txt = shareText(games); $("#shText").value = games.length ? txt : "";
+    const txt = shareText(games), ta = $("#shText"); ta.value = games.length ? txt : ""; shFit();
     const n = txt.length; $("#shChars").textContent = games.length ? `${n} characters${n > 500 ? " · over Threads' 500 limit" : ""}` : "";
     $$("[data-sh-act]").forEach((b) => { b.disabled = !games.length; });
     if (!games.length) { shCanvases = []; box.innerHTML = `<p class="sh-empty">Pick games below to build your image.</p>`; return; }
@@ -1377,6 +1380,8 @@
     box.classList.remove("is-busy");
     box.innerHTML = canvases.map((cv, i) => `<img src="${cv.toDataURL("image/png")}" alt="Share image ${i + 1} of ${canvases.length}: must-see women's basketball games" width="1080" height="1350">`).join("");
   }
+  function shFit() { const ta = $("#shText"); if (!ta || !ta.offsetParent) return; ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 2 + "px"; }
+  document.addEventListener("toggle", (e) => { if (e.target.classList?.contains("sh-textbox")) shFit(); }, true);
   function shareListHTML() {
     const pool = sharePool();
     if (!pool.length) return `<p class="sh-empty">No upcoming games this week.</p>`;
