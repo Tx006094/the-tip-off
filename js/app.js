@@ -2404,10 +2404,18 @@
     const t = teamByKey.get(key) || state.teams.find((x) => x.key === key);
     if (!t) return false;
     const lg = LEAGUES[t.league];
-    const head = `<div class="m-hero" style="background: ${tint(hex(t.color), 45)}">
-        <div class="m-matchup"><div class="m-team" style="width:auto">${logoHTML(t)}<h2 class="nm" id="modalTitle" data-team-title="${esc(key)}" style="font-size:26px;margin:0">${esc(t.name)}</h2>
-        <span class="eyebrow" style="--c:${lg.color}"><span class="league-tag">${esc(lg.name)}</span></span></div></div>
-        <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap">${favButton(key)}<button type="button" class="btn btn-ghost" data-share>${ICON.share}Share</button></div>
+    const split = t.short && t.name.startsWith(t.short) && t.name !== t.short;
+    const short = split ? t.short : t.name; // WNBA short names are nicknames ("Aces"), so show the full name
+    const mascot = split ? t.name.slice(t.short.length).trim() : "";
+    const head = `<div class="tsb" style="--tc:${hex(t.color)}">
+        <div class="tsb-top">
+          ${t.logo ? `<img class="tsb-mark" src="${esc(t.logo)}" alt="" aria-hidden="true">` : ""}
+          <div class="tsb-logo">${logoHTML(t, { size: 64 })}</div>
+          <div class="tsb-id"><h2 class="tsb-name" id="modalTitle" data-team-title="${esc(key)}">${esc(short)}</h2>
+            <p class="tsb-sub">${[mascot, lg.name].filter(Boolean).map(esc).join(" · ")}</p></div>
+        </div>
+        <div class="tsb-band" id="tsbBand" hidden></div>
+        <div class="tsb-actions">${favButton(key)}<button type="button" class="btn btn-ghost" data-share>${ICON.share}Share</button></div>
       </div>`;
     const docTitle = `${t.name} Schedule & Where to Watch`;
     brandModalLeague = t.league;
@@ -2449,14 +2457,25 @@
     const past = games.filter((g) => g.state === "post").sort((a, b) => b.date - a.date);
     const meta = games.meta || {};
     const metaLine = [meta.record, meta.standing].filter(Boolean).join(" · ");
-    if (metaLine) $(".m-hero .eyebrow")?.insertAdjacentHTML("afterend", `<div class="ts-meta">${esc(metaLine)}</div>`);
+    void metaLine;
+    {
+      const cells = [];
+      if (meta.record) cells.push(["Record", meta.record]);
+      const st = /^(\S+)\s+in\s+(.+)$/i.exec(meta.standing || "");
+      if (st) cells.push([st[2].replace(/\s+(Conference|Division)\b.*$/i, ""), st[1]]);
+      const latest = future[0] || past[0];
+      const meNow = latest ? (String(latest.home.id) === String(t.espnId) ? latest.home : latest.away) : null;
+      if (meNow?.rank) cells.push(["AP rank", meNow.rank]);
+      const band = $("#tsbBand");
+      if (band && cells.length) { band.innerHTML = cells.map(([l, v]) => `<div><small>${esc(l)}</small><b>${esc(v)}</b></div>`).join(""); band.hidden = false; }
+    }
     const mine = (g) => (String(g.home.id) === String(t.espnId) ? { me: g.home, op: g.away, home: true } : { me: g.away, op: g.home, home: false });
     const opLogo = (op) => op.logo || (op.id ? `https://a.espncdn.com/i/teamlogos/${t.league === "wnba" ? "wnba/500/" + String(op.abbr || "").toLowerCase() : "ncaa/500/" + op.id}.png` : "");
     const tm = (d) => d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
     const row = (g) => {
       gameById.set(g.id, g);
       const { me, op, home } = mine(g), d = g.date;
-      const name = `${home ? "vs." : "at"} ${op.rank ? "No. " + op.rank + " " : ""}${op.short || op.name}`;
+      
       let right;
       if (g.state === "post") right = `<span class="${me.winner ? "ts-w" : "ts-l"}">${me.winner ? "W" : "L"}</span> ${esc(me.score)}-${esc(op.score)}`;
       else if (g.state === "in") right = `<span class="ts-live">Live</span> ${esc(me.score)}-${esc(op.score)}`;
@@ -2465,9 +2484,12 @@
         right = ch ? `<span class="ts-tag ${pi.kind === "free" ? "free" : "paid"}">${pi.kind === "free" ? "Free" : "Paid"} · ${esc((pi.free[0] || ch).name)}</span>` : "";
       }
       const lg = opLogo(op);
-      return `<button type="button" class="ts-row" data-game="${esc(g.id)}"><span class="ts-dt"><b>${d.getDate()}</b><i>${esc(d.toLocaleDateString([], { weekday: "short" }))}</i></span>
-        ${lg ? `<img src="${esc(lg)}" alt="" width="30" height="30" loading="lazy" onerror="this.style.visibility='hidden'">` : "<span></span>"}
-        <span class="ts-op"><b>${esc(name)}</b><span>${g.state === "post" ? "Final" : g.state === "in" ? esc(g.statusText || "Live") : esc(tm(d))}</span></span><span class="ts-r">${right}</span></button>`;
+      const isNext = g === future[0] && g.state !== "post";
+      const top = g.state === "post" ? right : g.state === "in" ? right : esc(tm(d));
+      const under = g.state === "post" ? "Final" : g.state === "in" ? esc(g.statusText || "Live") : right;
+      return `<button type="button" class="ts-row tsb-row${isNext ? " is-next" : ""}" data-game="${esc(g.id)}"><span class="ts-dt"><b>${d.getDate()}</b><i>${esc(d.toLocaleDateString([], { weekday: "short" }))}</i></span>
+        <span class="ts-op"><i>${home ? "vs" : "at"}</i>${lg ? `<img src="${esc(lg)}" alt="" width="26" height="26" loading="lazy" onerror="this.style.visibility='hidden'">` : ""}<b>${op.rank ? `<span class="rk">${op.rank}</span>` : ""}${esc(op.short || op.name)}</b></span>
+        <span class="ts-r"><span class="ts-top">${top}</span><span class="ts-under">${under}</span></span></button>`;
     };
     const listHTML = (arr) => {
       let mo = "", h = "";
@@ -2483,11 +2505,7 @@
     const first = future.length ? "up" : "past";
     const n = future[0];
     let html = "";
-    if (n) {
-      const { op, home } = mine(n), pi = priceInfo(n.platforms), ch = pi.free[0] || n.platforms[0];
-      html += `<button type="button" class="ts-next" data-game="${esc(n.id)}"><small>${n.state === "in" ? "Live now" : "Next game"}</small><b>${home ? "vs." : "at"} ${esc(op.short || op.name)}</b>
-        <span>${esc(n.date.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" }))} · ${esc(tm(n.date))}${ch ? " · " + esc(ch.name) : ""}</span></button>`;
-    }
+    void n;
     html += `<div class="ts-tabs" role="tablist">${[["up", "Upcoming"], ["past", "Results"], ["all", "All"]].map(([v, l]) =>
       `<button type="button" role="tab" data-ts-view="${v}" aria-selected="${v === first}">${l}</button>`).join("")}</div>
       <div class="ts-list" id="tsList">${views[first]}</div>`;
