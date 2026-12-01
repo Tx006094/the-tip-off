@@ -513,12 +513,21 @@
       next = `<div class="pc-next"><span><small>${g.state === "in" ? "Playing now" : "Next game"}</small><b>${home ? "vs." : "at"} ${esc(opp?.short || opp?.name || "")}</b><span>${esc(when)} · ${esc(ch)}</span></span>
         <button type="button" class="btn btn-primary" data-game="${esc(g.id)}">${ICON.play}Where to watch</button></div>`;
     }
-    openModal(`<div class="pc">
-        <div class="pc-top" style="--tc:${hex(tm?.color)}">${tm ? logoHTML(tm, { size: 40 }) : ""}<span class="pw-tag">${FLAME}${esc(p.tag)}</span><img class="pc-shot" src="${esc(headshot(p.shot, 440))}" alt="${esc(p.name)}" width="440" height="320"></div>
+    const POS = { G: "Guard", F: "Forward", C: "Center" };
+    const pos = POS[p.pos] || p.pos || "";
+    const stat = (label, val) => `<div><small>${label}</small><b>${val}</b></div>`;
+    openModal(`<div class="pc pc-b" style="--tc:${hex(tm?.color)}">
+        <div class="pcb-top">
+          ${tm?.logo ? `<img class="pcb-mark" src="${esc(tm.logo)}" alt="" aria-hidden="true">` : ""}
+          <img class="pcb-shot" src="${esc(headshot(p.shot, 440))}" alt="${esc(p.name)}" width="440" height="320">
+          <div class="pcb-id">
+            <div class="pcb-team">${tm ? `<button type="button" class="pc-teamlink" data-team="${esc(p.team)}">${esc(tm.short || tm.name)}</button>` : ""}${pos ? ` · ${esc(pos)}` : ""}</div>
+            <h2 id="modalTitle" class="pcb-name">${esc(p.name)}</h2>
+            <span class="pw-tag">${FLAME}${esc(p.tag)}</span>
+          </div>
+        </div>
+        <div class="pcb-stats">${stat(`PPG (L${p.last})`, p.avg.toFixed(1))}${stat("Best", p.best)}${p.streak >= 2 ? stat("20+ streak", p.streak) : ""}</div>
         <div class="pc-body">
-          <h2 id="modalTitle" class="pc-name">${esc(p.name)}</h2>
-          <div class="pc-team">${tm ? `<button type="button" class="pc-teamlink" data-team="${esc(p.team)}">${esc(tm.name)}</button>` : ""}${p.pos ? ` · ${esc(p.pos)}` : ""}</div>
-          <div class="pc-nums"><div><b>${p.avg.toFixed(1)}</b><span>Points a game (last ${p.last})</span></div><div><b>${p.best}</b><span>Best game</span></div>${p.streak >= 2 ? `<div><b>${p.streak}</b><span>Straight 20-point games</span></div>` : ""}</div>
           ${p.streak >= 2 ? "" : `<p class="pc-why">${FLAME}${esc(p.why)}</p>`}
           ${next}
           ${tm ? `<div class="pc-actions">${favButton(p.team, tm.short || tm.name)}<button type="button" class="btn btn-ghost" data-team="${esc(p.team)}">Full schedule</button></div>` : ""}

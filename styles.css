@@ -1717,3 +1717,27 @@ html { -webkit-tap-highlight-color: transparent; }
   .pc-top .pw-tag .flame { width: 18px; height: 18px; }
   .pc-top > img:first-child:not(.pc-shot), .pc-top > .mono { width: 48px !important; height: 48px; }
 }
+
+/* Player card B: stat band (team-color header, photo beside name, divided stats) */
+.pc-b .pcb-top { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(150px, 44%) 1fr; align-items: end; min-height: 200px; background: color-mix(in srgb, var(--tc) 80%, #000); }
+.pcb-mark { position: absolute; right: -40px; top: -30px; width: 240px; height: 240px; object-fit: contain; opacity: .1; filter: grayscale(1) brightness(3); pointer-events: none; }
+.pcb-shot { position: relative; display: block; width: 100%; height: auto; max-height: 230px; object-fit: contain; object-position: bottom; }
+.pcb-id { position: relative; padding: 56px 18px 22px 4px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+.pcb-team { font-size: 13px; font-weight: 600; color: rgba(255,255,255,.85); }
+.pcb-team .pc-teamlink { color: inherit; }
+.pcb-name { margin: 0; font: 900 clamp(34px, 9vw, 46px)/.9 var(--font-display); font-stretch: 72%; text-transform: uppercase; color: #fff; overflow-wrap: anywhere; }
+.pc-b .pcb-id .pw-tag { position: static; height: 28px; padding: 0 12px; font-size: 12.5px; }
+.pcb-stats { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: color-mix(in srgb, var(--tc) 32%, var(--bg)); border-top: 1px solid rgba(255,255,255,.12); }
+.pcb-stats div { padding: 14px 6px 16px; text-align: center; border-right: 1px solid rgba(255,255,255,.12); }
+.pcb-stats div:last-child { border-right: 0; }
+.pcb-stats small { display: block; font: 700 11px/1 var(--font-body, Inter), sans-serif; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.72); margin-bottom: 6px; }
+.pcb-stats b { font: 900 32px/1 var(--font-display); font-stretch: 80%; font-variant-numeric: tabular-nums; color: #fff; }
+.pc-b .pc-body { padding-top: 18px; }
+@media (min-width: 700px) {
+  .pc-b .pcb-top { min-height: 250px; grid-template-columns: 300px 1fr; }
+  .pcb-shot { max-height: 270px; }
+  .pcb-name { font-size: 58px; }
+  .pc-b .pcb-id .pw-tag { height: 34px; font-size: 14.5px; padding: 0 15px; }
+  .pcb-mark { width: 320px; height: 320px; }
+  .pcb-stats b { font-size: 38px; }
+}
