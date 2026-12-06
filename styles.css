@@ -1785,3 +1785,6 @@ html { -webkit-tap-highlight-color: transparent; }
 .intro .stats > div { text-align: center; }
 .intro .stats dd { justify-content: center; }
 .intro .stats .stat-link { justify-content: center; }
+/* Services picker: keep the Show / Clear bar fully on screen (above the home bar on iPhones) */
+.svc-actions { bottom: 0; padding: 12px 0 calc(14px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -12px 16px -8px var(--bg-elev); z-index: 2; }
+@media (max-width: 640px) { .svc-actions { display: grid; grid-template-columns: 1fr 1fr; } .svc-actions .btn { justify-content: center; } .modal-sheet { max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px)); } }
