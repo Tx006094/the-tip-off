@@ -1725,7 +1725,17 @@
       (g.platforms.some((p) => BROADCAST.has(p.id)) ? 3 : 0) +
       (g.platforms.some((p) => NATIONAL.has(p.id)) ? 2 : 0) -
       (g.date - now) / 86400000;
-    return [...cands].sort((a, b) => score(b) - score(a))[0];
+    const ranked = [...cands].sort((a, b) => score(b) - score(a));
+    const top = ranked[0];
+    // Unrivaled can't win on rankings, so it takes turns: when its next game is in the window and
+    // something else is on top, every other visit features the Unrivaled game instead. Live games always win.
+    const unr = ranked.find((g) => g.league === "unrivaled");
+    if (!unr || top.league === "unrivaled" || top.state === "in") return top;
+    if (state.league && state.league !== "all") return top;
+    let turn = 0;
+    try { turn = (Number(localStorage.getItem("heroTurn")) || 0) + (pickHero.flipped ? 0 : 1); localStorage.setItem("heroTurn", turn); } catch {}
+    pickHero.flipped = true;
+    return turn % 2 ? unr : top;
   }
 
   function featureHTML(g, real) {
