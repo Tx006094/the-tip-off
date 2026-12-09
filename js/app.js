@@ -313,6 +313,24 @@
       venue: "", city: "", note: "",
       platforms: dedupePlatforms(e.platforms.map((id) => PLATFORMS.find((p) => p.id === id)?.name || id)),
       link: e.link,
+    })).concat(unrivaledGames());
+  }
+
+  // Unrivaled's real schedule (js/leagues.js). Team ids match the club keys ("unrivaled:Mist BC").
+  function unrivaledGames() {
+    if (typeof UNRIVALED_GAMES === "undefined") return [];
+    const club = (n) => { const t = teamByKey.get(`unrivaled:${n} BC`); return { id: `${n} BC`, name: `${n} BC`, short: n, logo: t?.logo || "", color: t?.color || "" }; };
+    const tv = dedupePlatforms(["tnt", "trutv", "hbomax"].map((id) => PLATFORMS.find((p) => p.id === id)?.name || id));
+    return UNRIVALED_GAMES.map(([date, away, home, event, venue, city, flex], i) => regionalize(away ? {
+      id: `unr27-${i}`, league: "unrivaled", date: new Date(date), tba: false, timeValid: true,
+      state: "pre", statusText: "", home: club(home), away: club(away), neutral: true,
+      venue, city, note: event, flex: !!flex, expected: true,
+      platforms: tv, link: "https://www.unrivaled.basketball/schedule",
+    } : {
+      id: `unr27-${i}`, league: "unrivaled", date: new Date(date), tba: true, timeValid: true,
+      state: "pre", statusText: "", title: "Unrivaled 1-on-1 Tournament", subtitle: `${venue} · bracket TBA`,
+      home: { name: "Unrivaled", short: "Unrivaled" }, away: null, venue, city, note: "", expected: true,
+      platforms: tv, link: "https://www.unrivaled.basketball/schedule",
     }));
   }
 

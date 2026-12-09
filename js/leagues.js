@@ -82,30 +82,77 @@ const CURATED_TEAMS = {
 };
 
 /*
+ * Unrivaled 2027 season, from unrivaled.basketball/schedule (Dec 2026).
+ * [tip-off ISO, away club, home club, event, venue, city, flex?]. Clubs drop the "BC".
+ * flex = 305 Day: Unrivaled sets which pair plays in which slot closer to the day.
+ */
+const UNRIVALED_GAMES = [
+  ["2027-01-08T19:00:00-05:00", "Phantom", "Mist", "Boston is Unrivaled", "TD Garden", "Boston, MA"],
+  ["2027-01-08T20:30:00-05:00", "Vinyl", "Breeze", "Boston is Unrivaled", "TD Garden", "Boston, MA"],
+  ["2027-01-08T19:00:00-08:00", "Rose", "Lunar Owls", "Los Angeles is Unrivaled", "Intuit Dome", "Inglewood, CA"],
+  ["2027-01-08T20:30:00-08:00", "Hive", "Laces", "Los Angeles is Unrivaled", "Intuit Dome", "Inglewood, CA"],
+  ["2027-01-11T19:00:00-05:00", "Mist", "Breeze", "Detroit is Unrivaled", "Little Caesars Arena", "Detroit, MI"],
+  ["2027-01-11T20:30:00-05:00", "Vinyl", "Phantom", "Detroit is Unrivaled", "Little Caesars Arena", "Detroit, MI"],
+  ["2027-01-11T19:00:00-08:00", "Hive", "Rose", "San Francisco is Unrivaled", "Chase Center", "San Francisco, CA"],
+  ["2027-01-11T20:30:00-08:00", "Laces", "Lunar Owls", "San Francisco is Unrivaled", "Chase Center", "San Francisco, CA"],
+  ["2027-01-19T19:30:00-05:00", "Vinyl", "Mist", "Mist Banner Presentation", "Sephora Arena", "Miami, FL"],
+  ["2027-01-19T21:00:00-05:00", "Lunar Owls", "Hive", "Mist Banner Presentation", "Sephora Arena", "Miami, FL"],
+  ["2027-01-20T19:30:00-05:00", "Rose", "Laces", "Mist Club Night", "Sephora Arena", "Miami, FL"],
+  ["2027-01-20T21:00:00-05:00", "Breeze", "Phantom", "Mist Club Night", "Sephora Arena", "Miami, FL"],
+  ["2027-01-22T19:30:00-05:00", "Lunar Owls", "Breeze", "New York is Unrivaled", "Barclays Center", "Brooklyn, NY"],
+  ["2027-01-22T21:00:00-05:00", "Hive", "Mist", "New York is Unrivaled", "Barclays Center", "Brooklyn, NY"],
+  ["2027-01-23T20:00:00-05:00", "Laces", "Vinyl", "", "Sephora Arena", "Miami, FL"],
+  ["2027-01-23T21:30:00-05:00", "Rose", "Phantom", "", "Sephora Arena", "Miami, FL"],
+  ["2027-01-24T13:00:00-06:00", "Mist", "Lunar Owls", "Minny is Unrivaled", "Target Center", "Minneapolis, MN"],
+  ["2027-01-24T14:30:00-06:00", "Breeze", "Hive", "Minny is Unrivaled", "Target Center", "Minneapolis, MN"],
+  ["2027-01-26T19:30:00-05:00", "Phantom", "Laces", "", "Sephora Arena", "Miami, FL"],
+  ["2027-01-26T21:00:00-05:00", "Rose", "Vinyl", "", "Sephora Arena", "Miami, FL"],
+  ["2027-01-29T19:30:00-05:00", "Hive", "Vinyl", "", "Sephora Arena", "Miami, FL"],
+  ["2027-01-29T21:00:00-05:00", "Lunar Owls", "Phantom", "", "Sephora Arena", "Miami, FL"],
+  ["2027-01-30T20:00:00-05:00", "Laces", "Mist", "Hive Club Night", "Sephora Arena", "Miami, FL"],
+  ["2027-01-30T21:30:00-05:00", "Breeze", "Rose", "Hive Club Night", "Sephora Arena", "Miami, FL"],
+  ["2027-01-31T20:00:00-05:00", "Phantom", "Hive", "Rose Club Night", "Sephora Arena", "Miami, FL"],
+  ["2027-01-31T21:30:00-05:00", "Vinyl", "Lunar Owls", "Rose Club Night", "Sephora Arena", "Miami, FL"],
+  ["2027-02-01T19:30:00-05:00", "Laces", "Breeze", "Phantom Club Night", "Sephora Arena", "Miami, FL"],
+  ["2027-02-01T21:00:00-05:00", "Rose", "Mist", "Phantom Club Night", "Sephora Arena", "Miami, FL"],
+  ["2027-02-05T19:30:00-05:00", "Laces", "Hive", "", "Sephora Arena", "Miami, FL"],
+  ["2027-02-05T21:00:00-05:00", "Breeze", "Lunar Owls", "", "Sephora Arena", "Miami, FL"],
+  ["2027-02-06T20:00:00-05:00", "Mist", "Vinyl", "", "Sephora Arena", "Miami, FL"],
+  ["2027-02-06T21:30:00-05:00", "Phantom", "Rose", "", "Sephora Arena", "Miami, FL"],
+  ["2027-02-07T20:00:00-05:00", "Hive", "Breeze", "Vinyl Club Night", "Sephora Arena", "Miami, FL"],
+  ["2027-02-07T21:30:00-05:00", "Lunar Owls", "Laces", "Vinyl Club Night", "Sephora Arena", "Miami, FL"],
+  ["2027-02-08T19:30:00-05:00", "Mist", "Phantom", "Breeze Club Night", "Sephora Arena", "Miami, FL"],
+  ["2027-02-08T21:00:00-05:00", "Vinyl", "Rose", "Breeze Club Night", "Sephora Arena", "Miami, FL"],
+  ["2027-02-12T18:30:00-06:00", "Phantom", "Breeze", "Houston is Unrivaled", "Toyota Center", "Houston, TX"],
+  ["2027-02-12T20:00:00-06:00", "Vinyl", "Laces", "Houston is Unrivaled", "Toyota Center", "Houston, TX"],
+  ["2027-02-13T20:00:00-05:00", "Rose", "Hive", "", "Sephora Arena", "Miami, FL"],
+  ["2027-02-13T21:30:00-05:00", "Lunar Owls", "Mist", "", "Sephora Arena", "Miami, FL"],
+  ["2027-02-15T19:30:00-05:00", "Phantom", "Vinyl", "Philly is Unrivaled", "Xfinity Mobile Arena", "Philadelphia, PA"],
+  ["2027-02-15T21:00:00-05:00", "Breeze", "Laces", "Philly is Unrivaled", "Xfinity Mobile Arena", "Philadelphia, PA"],
+  ["2027-02-18T19:00:00-05:00", null, null, "1-on-1 Tournament", "Sephora Arena", "Miami, FL"],
+  ["2027-02-19T19:30:00-05:00", null, null, "1-on-1 Tournament", "Sephora Arena", "Miami, FL"],
+  ["2027-02-20T18:00:00-05:00", null, null, "1-on-1 Tournament", "Sephora Arena", "Miami, FL"],
+  ["2027-02-23T20:00:00-05:00", "Lunar Owls", "Rose", "Ally Fan Appreciation Night", "Sephora Arena", "Miami, FL"],
+  ["2027-02-23T21:30:00-05:00", "Mist", "Hive", "Ally Fan Appreciation Night", "Sephora Arena", "Miami, FL"],
+  ["2027-02-26T19:30:00-05:00", "Phantom", "Lunar Owls", "Allyship Weekend", "Sephora Arena", "Miami, FL"],
+  ["2027-02-26T21:00:00-05:00", "Vinyl", "Hive", "Allyship Weekend", "Sephora Arena", "Miami, FL"],
+  ["2027-02-27T17:00:00-05:00", "Laces", "Rose", "Allyship Weekend", "Sephora Arena", "Miami, FL"],
+  ["2027-02-27T18:30:00-05:00", "Breeze", "Mist", "Allyship Weekend", "Sephora Arena", "Miami, FL"],
+  ["2027-02-28T20:00:00-05:00", "Lunar Owls", "Vinyl", "Laces Club Night", "Sephora Arena", "Miami, FL"],
+  ["2027-02-28T21:30:00-05:00", "Hive", "Phantom", "Laces Club Night", "Sephora Arena", "Miami, FL"],
+  ["2027-03-01T19:30:00-05:00", "Rose", "Breeze", "Lunar Owls Club Night", "Sephora Arena", "Miami, FL"],
+  ["2027-03-01T21:00:00-05:00", "Mist", "Laces", "Lunar Owls Club Night", "Sephora Arena", "Miami, FL"],
+  ["2027-03-05T13:00:00-05:00", "Breeze", "Vinyl", "305 Day", "Sephora Arena", "Miami, FL", true],
+  ["2027-03-05T14:30:00-05:00", "Hive", "Lunar Owls", "305 Day", "Sephora Arena", "Miami, FL", true],
+  ["2027-03-05T19:30:00-05:00", "Laces", "Phantom", "305 Day", "Sephora Arena", "Miami, FL", true],
+  ["2027-03-05T21:00:00-05:00", "Mist", "Rose", "305 Day", "Sephora Arena", "Miami, FL", true],
+];
+
+/*
  * Hand-entered events. `date` is ISO. `tba: true` means the exact matchups or time
  * aren't announced yet; platforms are the expected carriers based on the league's deal.
  */
 const CURATED_EVENTS = [
-  {
-    id: "unr-2027-open", league: "unrivaled", tba: true,
-    date: "2027-01-08T19:00:00-05:00",
-    title: "Unrivaled 2027 Opening Night",
-    subtitle: "Los Angeles · matchups TBA",
-    home: "Unrivaled", away: null,
-    platforms: ["tnt", "trutv", "hbomax"],
-    expected: true,
-    link: "https://www.unrivaled.basketball",
-  },
-  {
-    id: "unr-2027-final-reg", league: "unrivaled", tba: true,
-    date: "2027-03-05T19:00:00-05:00",
-    title: "Unrivaled Regular-Season Finale",
-    subtitle: "Four games · matchups TBA",
-    home: "Unrivaled", away: null,
-    platforms: ["tnt", "trutv", "hbomax"],
-    expected: true,
-    link: "https://www.unrivaled.basketball",
-  },
   {
     id: "upshot-s2", league: "upshot", tba: true,
     date: "2027-05-14T19:00:00-04:00",
