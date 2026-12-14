@@ -305,6 +305,66 @@
     return out;
   }
 
+  // ---------- 2027 WNBA schedule release ----------
+  // ESPN's range queries fail, so: one team's 2027 schedule tells us the league schedule is out,
+  // then a few single-day scoreboards find opening night. Cached; rechecked at most every 3 hours until found.
+  const W27_KEY = "wnba27v1";
+  let wnba27 = null; // { found, games: [raw ESPN events], at }
+  try { wnba27 = JSON.parse(localStorage.getItem(W27_KEY) || "null"); } catch {}
+  async function checkWnba27() {
+    if (wnba27?.found || (wnba27 && Date.now() - wnba27.at < 3 * 3600e3)) return false;
+    let next = { found: false, games: [], at: Date.now() };
+    try {
+      const sched = await getJSON(`${ESPN}/wnba/teams/5/schedule?season=2027`);
+      const dates = (sched.events || []).map((e) => new Date(e.date)).filter((d) => d.getFullYear() === 2027 && d.getMonth() >= 3).sort((a, b) => a - b);
+      if (dates.length) {
+        const ymd = (d) => d.toISOString().slice(0, 10).replace(/-/g, "");
+        for (let back = 4; back >= 0; back--) {
+          const d = new Date(dates[0].getTime() - back * 86400000);
+          const j = await getJSON(`${ESPN}/wnba/scoreboard?dates=${ymd(d)}`).catch(() => null);
+          if (j?.events?.length) { next = { found: true, games: j.events, at: Date.now(), seen: Date.now() }; break; }
+        }
+      }
+    } catch { return false; }
+    wnba27 = next;
+    try { localStorage.setItem(W27_KEY, JSON.stringify(next)); } catch {}
+    return next.found;
+  }
+  const wnba27Games = () => (wnba27?.found ? wnba27.games.map((e) => parseEspnEvent(e, "wnba")).filter(Boolean) : []);
+  // The opening-night card: replaces the "Schedule TBA" placeholder once games are listed.
+  function wnba27Card() {
+    const gs = wnba27Games().sort((a, b) => a.date - b.date);
+    if (!gs.length) return null;
+    const pairs = gs.map((g) => `${g.away.short} at ${g.home.short}`);
+    return regionalize({
+      id: "wnba-2027-open", league: "wnba", date: gs[0].date, tba: true, timeValid: true,
+      state: "pre", statusText: "", title: "WNBA 2027 Opening Night",
+      subtitle: pairs.length > 3 ? `${pairs.slice(0, 3).join(" · ")} + ${pairs.length - 3} more` : pairs.join(" · "),
+      expected: false, home: { name: "WNBA", short: "WNBA" }, away: null, venue: "", city: "", note: "",
+      platforms: dedupePlatforms(gs.flatMap((g) => g.platforms.map((p) => p.name))),
+      link: "https://www.wnba.com/schedule",
+    });
+  }
+  // Banner for 10 days after we first saw the schedule, until closed.
+  function wnba27BannerHTML() {
+    if (!wnba27?.found || Date.now() - (wnba27.seen || wnba27.at) > 10 * 86400000) return "";
+    try { if (localStorage.getItem("wnba27Closed")) return ""; } catch {}
+    if (state.league !== "all" && state.league !== "wnba") return "";
+    const card = wnba27Card();
+    if (card) gameById.set(card.id, card);
+    const when = card ? card.date.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) : "";
+    return `<section class="w27" aria-label="2027 WNBA schedule released">
+      <button type="button" class="w27-x" data-w27-close aria-label="Close">×</button>
+      <span class="w27-kicker">Just released</span>
+      <h2 class="w27-title">The 2027 WNBA schedule is out</h2>
+      <p class="w27-dek">50 games a team. Opening night is ${esc(when)}. Follow your teams and their games land at the top of your page.</p>
+      <div class="w27-actions">
+        <button type="button" class="btn btn-primary" data-game="wnba-2027-open">See opening night</button>
+        <a class="btn btn-ghost" href="#teams">Follow your team</a>
+      </div>
+    </section>`;
+  }
+
   function curatedGames() {
     return CURATED_EVENTS.map((e) => regionalize({
       id: e.id, league: e.league, date: new Date(e.date), tba: !!e.tba, timeValid: false,
@@ -313,7 +373,7 @@
       venue: "", city: "", note: "",
       platforms: dedupePlatforms(e.platforms.map((id) => PLATFORMS.find((p) => p.id === id)?.name || id)),
       link: e.link,
-    })).concat(unrivaledGames());
+    })).filter((g) => !(g.id === "wnba-2027" && wnba27?.found)).concat(unrivaledGames(), [wnba27Card()].filter(Boolean));
   }
 
   // Unrivaled's real schedule (js/leagues.js). Team ids match the club keys ("unrivaled:Mist BC").
@@ -974,6 +1034,7 @@
 
     const real = filtered.filter((g) => !g.tba);
     const hero = pickHero(filtered);
+    html += wnba27BannerHTML();
     if (hero) html += featureHTML(hero, real);
 
     const lg = state.league !== "all" ? LEAGUES[state.league] : null;
@@ -2782,6 +2843,7 @@
   }
 
   document.addEventListener("click", (ev) => {
+    if (ev.target.closest("[data-w27-close]")) { try { localStorage.setItem("wnba27Closed", "1"); } catch {} ev.target.closest(".w27")?.remove(); return; }
     const t = ev.target.closest("[data-game],[data-team],[data-league],[data-price],[data-platform],[data-close],[data-scroll],[data-fav],[data-follow],[data-share],[data-retry],[data-anchor],[data-open-free],[data-open-row],[data-free-league],[data-region],[data-open-big],[data-open-services],[data-ics],[data-ics-team],[data-svc-clear],[data-sched-day],[data-sched-all],[data-sched-pick],[data-sched-remove],[data-sched-clear],[data-sched-conf-clear]");
     if (!t) return;
     if (t.dataset.openServices !== undefined) { ev.preventDefault(); return void openServices(); }
@@ -3064,7 +3126,7 @@
     if ($("#modal").hidden || wasLoading) render(); else { renderTicker(); renderStats(); if (modalKind === "free") openFreePicker({ keepScroll: true }); if (modalKind === "row") openRow(openRowKey, { keepScroll: true }); if (modalKind === "big") openBigPicker({ keepScroll: true }); }
     if (wasLoading) processPendingOpen();
   }
-  refreshLive(true);
+  refreshLive(true).then(() => checkWnba27()).then((found) => { if (found) refreshLive(); });
 
   setInterval(() => { if (!document.hidden && !state.loading) refreshLive(); }, 120000);
   setInterval(async () => {

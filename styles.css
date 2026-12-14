@@ -1788,3 +1788,15 @@ html { -webkit-tap-highlight-color: transparent; }
 /* Services picker: keep the Show / Clear bar fully on screen (above the home bar on iPhones) */
 .svc-actions { bottom: 0; padding: 12px 0 calc(14px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -12px 16px -8px var(--bg-elev); z-index: 2; }
 @media (max-width: 640px) { .svc-actions { display: grid; grid-template-columns: 1fr 1fr; } .svc-actions .btn { justify-content: center; } .modal-sheet { max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px)); } }
+
+/* 2027 WNBA schedule release banner */
+.w27 { position: relative; text-align: center; margin: 0 0 18px; padding: 22px 20px 20px; border-radius: 18px;
+  background: radial-gradient(120% 140% at 50% 0%, color-mix(in srgb, #f97316 28%, transparent), transparent 70%), var(--bg-elev);
+  border: 1px solid color-mix(in srgb, #f97316 40%, transparent); }
+.w27-kicker { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #fb923c; }
+.w27-title { margin: 6px 0 6px; font-size: clamp(22px, 4.6vw, 32px); line-height: 1.1; }
+.w27-dek { margin: 0 auto 14px; max-width: 46ch; color: var(--muted); font-size: 15px; }
+.w27-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.w27-x { position: absolute; top: 8px; right: 10px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); font-size: 22px; cursor: pointer; }
+.w27-x:hover { background: color-mix(in srgb, var(--text, #fff) 8%, transparent); }
+@media (max-width: 640px) { .w27-actions { display: grid; grid-template-columns: 1fr 1fr; } .w27-actions .btn { justify-content: center; } }
