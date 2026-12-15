@@ -97,10 +97,10 @@
     return d.toLocaleDateString(undefined, style === "long" ? { weekday: "long", month: "long", day: "numeric" } : { weekday: "short", month: "short", day: "numeric" });
   }
   function timeLabel(g) {
-    return g.tba || g.timeValid === false ? "Time TBA" : fmtTime(g.date);
+    return (g.tba && !g.timeKnown) || g.timeValid === false ? "Time TBA" : fmtTime(g.date);
   }
   function whenLabel(g, style = "short") {
-    if (g.tba) return g.date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) + " · Time TBA";
+    if (g.tba) return g.date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) + " · " + (g.timeKnown ? `First tip ${fmtTime(g.date)}` : "Time TBA");
     return `${dayLabel(g.date, style)} · ${timeLabel(g)}`;
   }
 
@@ -338,7 +338,7 @@
     const pairs = gs.map((g) => `${g.away.short} at ${g.home.short}`);
     return regionalize({
       id: "wnba-2027-open", league: "wnba", date: gs[0].date, tba: true, timeValid: true,
-      state: "pre", statusText: "", title: "WNBA 2027 Opening Night",
+      state: "pre", statusText: "", title: "WNBA 2027 Opening Night", timeKnown: true,
       subtitle: pairs.length > 3 ? `${pairs.slice(0, 3).join(" · ")} + ${pairs.length - 3} more` : pairs.join(" · "),
       expected: false, home: { name: "WNBA", short: "WNBA" }, away: null, venue: "", city: "", note: "",
       platforms: dedupePlatforms(gs.flatMap((g) => g.platforms.map((p) => p.name))),
