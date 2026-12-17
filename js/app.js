@@ -2439,7 +2439,7 @@
         <div class="sched">${list.map((g) => schedItemHTML(g, { tag: true })).join("")}</div>`).join("");
     return `<div class="m-hero picker-hero big-hero">
         <h2 class="m-title" id="modalTitle" style="text-align:left">Must-Watch Games</h2>
-        <p class="picker-dek">Your guide to the biggest games over the next 10 days, featuring Top 25 showdowns, marquee events, and nationally televised games featuring ranked teams. Catch the best teams and biggest stars, with each day's premier matchups listed first.</p>
+        <p class="picker-dek">Your guide to the biggest games over the next 10 days, featuring Top 25 showdowns, marquee events, and nationally televised games featuring ranked teams. Catch the best teams and biggest stars, with each day's games listed by tip-off time.</p>
         <p class="picker-dek picker-tz">Times in ${esc(tzName())}.</p>
       </div>
       <div class="m-body picker-body">${games.length ? days : `<div class="notice" style="margin:0">No must-watch games in the next ${DAYS_AHEAD} days right now. Check back soon.</div>`}
