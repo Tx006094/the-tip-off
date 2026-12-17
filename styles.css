@@ -1996,3 +1996,5 @@ body { font-family: var(--font-body); font-weight: 400; font-size: 16px; }
 .sec-head h2 .live-badge { margin-right: 10px; font-size: 12px; position: relative; top: -2px; }
 .t-live { margin-left: 6px; }
 .eyebrow .live-badge { margin-left: 8px; }
+.card.fc .hot-line { padding: 10px 12px; line-height: 1.35; }
+.card.fc .hot-line > * { vertical-align: middle; }
