@@ -585,7 +585,7 @@
     return `<button type="button" class="card fc" data-game="${esc(g.id)}" data-card-league="${esc(g.league)}" aria-label="${esc(aria)}">
       <div class="fc-top"><span class="fc-lg" style="--c:${lg.color}">${esc(lg.short)}</span><span class="fc-st">${right}</span></div>
       ${rows}
-      ${showcaseName(g) ? `<div class="fc-evname">${ICON.trophy || ""}${esc(showcaseName(g))}</div>` : ""}
+      ${showcaseName(g) ? `<div class="fc-evname">${ICON.trophy || ""}${esc(showcaseName(g))}</div>` : `<div class="fc-evname is-empty" aria-hidden="true"></div>`}
       <div class="fc-foot"><div class="fc-left">${left}</div><div class="fc-ch">${priceBadge(g)}${platformTags(g.platforms, 1)}</div></div>
       ${hotLineHTML(g)}
     </button>`;

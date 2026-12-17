@@ -1967,3 +1967,15 @@ body { font-family: var(--font-body); font-weight: 400; font-size: 16px; }
 .w27-x { width: 44px; height: 44px; top: 4px; right: 4px; }
 /* Dark mode: the draft strip's date was dark brown on near-black */
 :root[data-theme="dark"] :is(.eb-when, .eb-when b, .event-banner.is-live #ebTime) { color: var(--text) !important; }
+
+/* Flat cards: same order on every card. Event line always takes its row (empty when there's no event),
+   so the venue/time + channel line sits at the same height; the player line sits at the bottom, centered. */
+.fc-evname { min-height: 18px; }
+.card.fc .hot-line { margin: auto -16px -12px; margin-top: auto; justify-content: center; text-align: center; width: calc(100% + 32px); max-width: none; }
+.card.fc .fc-foot + .hot-line { margin-top: 10px; }
+.card.fc .hot-line span { text-align: center; }
+.card.fc .hot-line { display: block; text-wrap: balance; }
+.card.fc .hot-line > * { display: inline; vertical-align: middle; }
+.card.fc .hot-line img { display: inline-block; margin-right: 6px; }
+.card.fc .hot-line .flame { display: inline-block; width: 14px; height: 14px; margin-right: 4px; }
+.card.fc .hot-line span { -webkit-line-clamp: unset; overflow: visible; }
