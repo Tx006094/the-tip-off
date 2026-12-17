@@ -1104,7 +1104,10 @@
     if (pe) html += pe; else if (hero) html += featureHTML(hero, real);
 
     const lg = state.league !== "all" ? LEAGUES[state.league] : null;
-    if (lg && !real.length) {
+    const seasonLg = state.league === "wnba" || state.league === "unrivaled" ? state.league : "";
+    const soon = Date.now() + DAYS_AHEAD * 864e5;
+    const inWindow = !!seasonLg && real.some((g) => g.league === seasonLg && g.date.getTime() < soon);
+    if (lg && !real.length && !seasonLg) {
       html += `<div class="notice"><strong>${esc(lg.name)}:</strong> no games in the next ${DAYS_AHEAD} days. ${esc(lg.season)} Announced events and the usual channels are below.</div>`;
     }
     if (state.liveFailed) {
@@ -1117,7 +1120,8 @@
     // My Teams lives inside the Schedule (team chips under the search)
     schedGames = real.filter((g) => dayKey(g.date) >= today);
     if (lastNight) { const have = new Set(schedGames.map((g) => g.id)); schedGames = schedGames.concat(lastNight.filter((g) => !have.has(g.id) && passesFilters(g))); }
-    html += scheduleHTML();
+    html += seasonLg && !inWindow ? seasonHTML(seasonLg) : scheduleHTML();
+    if (seasonLg && inWindow) html += seasonHTML(seasonLg, { full: true });
     html += shelfHTML("On National TV", real.filter((g) => g.state === "pre" && g.platforms.some((p) => NATIONAL.has(p.id))), "", { color: "var(--tv)" });
     html += shelfHTML("Top 25 Matchups", real.filter((g) => g.state === "pre" && g.home.rank && g.away?.rank), "Both teams ranked", { color: "var(--accent)" });
     if (state.price !== "paid") html += shelfHTML("Free to Watch", real.filter((g) => g.state === "pre" && priceInfo(g.platforms).kind === "free"), "No subscription needed", { color: "var(--free)" });
@@ -1926,6 +1930,115 @@
       </div>
     </article>`;
   }
+
+  // ---------- Full-season schedule on the WNBA and Unrivaled pages ----------
+  // WNBA: every team's 2027 schedule from ESPN (15 small requests, only on the WNBA page), cached 12 hours.
+  // Games inside the 10-day window use the live scoreboard copy (scores, channels).
+  const WNBA_TEAM_IDS = [20, 19, 3, 129689, 4, 5, 17, 6, 8, 9, 11, 132052, 14, 131935, 16];
+  const WS_KEY = "wnbaSeason27v1";
+  let wnbaSeason = null; // { at, events: [trimmed ESPN events] }
+  try { wnbaSeason = JSON.parse(localStorage.getItem(WS_KEY) || "null"); } catch {}
+  let wnbaSeasonLoading = false, wnbaParsed = null;
+  function loadWnbaSeason() {
+    if (wnbaSeasonLoading || (wnbaSeason && Date.now() - wnbaSeason.at < 12 * 3600e3)) return;
+    wnbaSeasonLoading = true;
+    Promise.all(WNBA_TEAM_IDS.map((id) => getJSON(`${ESPN}/wnba/teams/${id}/schedule?season=2027`).catch(() => null))).then((rs) => {
+      wnbaSeasonLoading = false;
+      const byId = new Map();
+      for (const r of rs) for (const e of r?.events || []) {
+        const c = e.competitions?.[0];
+        if (!c || !e.id) continue;
+        byId.set(e.id, { id: e.id, date: e.date, competitions: [{
+          competitors: (c.competitors || []).map((x) => ({ homeAway: x.homeAway, team: { id: x.team?.id, abbreviation: x.team?.abbreviation, displayName: x.team?.displayName, shortDisplayName: x.team?.shortDisplayName, logo: x.team?.logos?.[0]?.href || "" } })),
+          broadcasts: (c.broadcasts || []).map((b) => ({ names: b.names, media: b.media ? { shortName: b.media.shortName } : undefined })),
+          venue: c.venue ? { fullName: c.venue.fullName, address: c.venue.address } : undefined,
+          neutralSite: c.neutralSite, timeValid: c.timeValid, status: { type: { state: c.status?.type?.state } },
+        }] });
+      }
+      if (!byId.size) { if (!wnbaSeason) { wnbaSeason = { at: Date.now() - 11 * 3600e3, events: [] }; rerenderSeason(); } return; }
+      wnbaSeason = { at: Date.now(), events: [...byId.values()] };
+      wnbaParsed = null;
+      try { localStorage.setItem(WS_KEY, JSON.stringify(wnbaSeason)); } catch {}
+      rerenderSeason();
+    });
+  }
+  function rerenderSeason() { if (state.view === "home" && state.league === "wnba" && !state.q) render(); }
+  function seasonGames(lg) {
+    let all;
+    if (lg === "wnba") {
+      loadWnbaSeason();
+      if (!wnbaSeason) return null;
+      if (!wnbaParsed) wnbaParsed = wnbaSeason.events.map((e) => parseEspnEvent(e, "wnba")).filter(Boolean);
+      const live = new Map(state.games.filter((g) => g.league === "wnba").map((g) => [g.id, g]));
+      all = wnbaParsed.map((g) => live.get(g.id) || g);
+    } else all = unrivaledGames();
+    all.sort((a, b) => a.date - b.date);
+    const cut = Date.now() - 3 * 3600e3;
+    return { list: all.filter((g) => g.date.getTime() >= cut && g.state !== "post"), opening: all[0]?.date };
+  }
+  let season = { lg: "", month: "", team: "" };
+  const ssKey = (t) => (t ? t.abbr || t.short || t.name : "");
+  const ssMonth = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  function seasonHTML(lg, { full = false } = {}) {
+    const L = LEAGUES[lg];
+    const data = seasonGames(lg);
+    const id = `id="season" aria-labelledby="ssTitle"`;
+    if (!data) return `<section class="ss" ${id}><h2 class="ss-title" id="ssTitle">Season schedule</h2><div class="notice">Loading the ${esc(L.name)} season schedule…</div></section>`;
+    const all = data.list;
+    if (!all.length) return "";
+    if (season.lg !== lg) season = { lg, month: "", team: "" };
+    all.forEach((g) => gameById.set(g.id, g));
+    const teamMap = new Map();
+    for (const g of all) for (const t of [g.away, g.home]) if (t && g.away) teamMap.set(ssKey(t), t.short || t.name);
+    const teams = [...teamMap].sort((a, b) => a[1].localeCompare(b[1]));
+    if (season.team && !teamMap.has(season.team)) season.team = "";
+    const list = season.team ? all.filter((g) => g.away && (ssKey(g.away) === season.team || ssKey(g.home) === season.team)) : all;
+    const months = [];
+    for (const g of list) { const k = ssMonth(g.date); let m = months.find((x) => x.k === k); if (!m) months.push(m = { k, d: g.date, n: 0 }); m.n++; }
+    if (!months.some((m) => m.k === season.month)) season.month = months[0].k;
+    const mName = (d, o) => d.toLocaleDateString(undefined, { month: o });
+    const dShort = (d) => d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+    const openKey = data.opening && dayKey(data.opening);
+    const sep = (g) => (g.neutral || lg === "unrivaled" ? "vs." : "at");
+    const side = (t) => `<span class="ss-side">${logoHTML(t, { size: 28 })}<span class="ss-full">${esc(t.short || t.name)}</span><span class="ss-ab">${esc(t.abbr || t.short || t.name)}</span></span>`;
+    const row = (g) => {
+      const tv = lg === "unrivaled" ? "" : g.platforms[0] ? `<span class="ss-tv">${esc(g.platforms[0].name)}</span>` : `<span class="ss-tv tba">TV TBA</span>`;
+      const time = g.state === "in" ? `<span class="live-badge">LIVE</span>` : g.timeValid === false ? "TBD" : esc(g.date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }));
+      const name = g.away ? `${g.away.short} ${sep(g)} ${g.home.short}` : g.title;
+      const mine = season.team && g.away ? " mine" : "";
+      const ev = lg === "unrivaled" && (g.note || g.subtitle) ? `<span class="ss-ev">${esc(g.note || g.subtitle)}</span>` : "";
+      return `<button type="button" class="ss-row${mine}${tv ? "" : " no-tv"}" data-game="${esc(g.id)}" aria-label="${esc(name)}, ${esc(g.date.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }))}, ${g.timeValid === false ? "time to be announced" : esc(timeLabel(g))}, ${g.platforms[0] ? esc(g.platforms.map((p) => p.name).join(", ")) : "TV to be announced"}">
+        <span class="ss-time">${time}</span>
+        <span class="ss-mid"><span class="ss-match">${g.away ? `${side(g.away)}<span class="vs">${sep(g)}</span>${side(g.home)}` : `<span class="ss-full ss-title-only">${esc(g.title)}</span>`}</span>${ev}</span>${tv}</button>`;
+    };
+    const days = (gs) => {
+      const by = new Map();
+      for (const g of gs) { const k = dayKey(g.date); if (!by.has(k)) by.set(k, []); by.get(k).push(g); }
+      return [...by].map(([k, l]) => `<div class="ss-day"><h4>${esc(l[0].date.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }))}${k === openKey ? ` · <em>Opening night</em>` : ""}</h4>${l.map(row).join("")}</div>`).join("");
+    };
+    const shown = season.team ? list : list.filter((g) => ssMonth(g.date) === season.month);
+    const i = months.findIndex((m) => m.k === season.month), next = months[i + 1];
+    const tName = season.team && teamMap.get(season.team);
+    const note = lg === "wnba" ? "TV channels are added as networks announce them, usually a few weeks before each month." : "Every game airs on TNT, truTV and HBO Max.";
+    const label = lg === "wnba" ? "2027 regular season" : "2027 season";
+    return `<section class="ss" ${id}>
+      <p class="ss-eyebrow"><b style="color:${L.color}">${esc(L.name)}</b> · ${label}</p>
+      <h2 class="ss-title" id="ssTitle">${tName ? `${esc(tName)} schedule` : full ? "Full season schedule" : "Season schedule"}</h2>
+      <p class="ss-sum">${list.length} ${list.length === 1 ? "game" : "games"} · ${esc(dShort(list[0].date))} – ${esc(dShort(list[list.length - 1].date))} · Times in ${esc(tzName())}</p>
+      <div class="ss-controls">
+        <div class="ss-team"><select data-ss-team aria-label="Show one team's schedule"><option value="">All teams</option>${teams.map(([k, n]) => `<option value="${esc(k)}"${k === season.team ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></div>
+        <div class="ss-months" role="group" aria-label="${season.team ? "Jump to month" : "Month"}">${months.map((m) => `<button type="button" data-ss-month="${m.k}" aria-pressed="${!season.team && m.k === season.month}" aria-label="${esc(mName(m.d, "long"))}, ${m.n} games">${esc(mName(m.d, "short"))}<small>${m.n}</small></button>`).join("")}</div>
+      </div>
+      <p class="ss-note">${note}</p>
+      ${season.team ? months.map((m) => `<h3 class="ss-month-h" id="ss-${m.k}">${esc(mName(m.d, "long"))}</h3>${days(list.filter((g) => ssMonth(g.date) === m.k))}`).join("") : days(shown)}
+      ${!season.team && next ? `<div class="ss-next"><button type="button" class="btn" data-ss-month="${next.k}" data-ss-scroll>${esc(mName(next.d, "long"))} games <span aria-hidden="true">→</span></button></div>` : ""}
+    </section>`;
+  }
+  function seasonHash() {
+    const h = `#season/${season.lg}${season.team ? `/${encodeURIComponent(season.team)}` : ""}`;
+    if (location.hash !== h) history.replaceState(history.state, "", h);
+  }
+  const scrollToSeason = () => { const s = $("#season"); if (s) s.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
 
   function featureHTML(g, real) {
     gameById.set(g.id, g);
@@ -2931,6 +3044,14 @@
       if (state.teams.length) go(); else setTimeout(function wait() { state.teams.length ? go() : setTimeout(wait, 200); }, 200);
       return;
     }
+    if (head === "season" && (rest[0] === "wnba" || rest[0] === "unrivaled")) {
+      state.view = "home"; state.league = rest[0]; season = { lg: rest[0], month: "", team: rest[1] || "" };
+      if (!$("#modal").hidden) { $("#modal").hidden = true; document.body.style.overflow = ""; }
+      render();
+      const go = (n) => { if ($("#season .ss-row") || n > 40) scrollToSeason(); else setTimeout(() => go(n + 1), 250); };
+      go(0);
+      return;
+    }
     if (head === "free" || head === "big" || head === "services") {
       if (!$("#view-" + state.view).innerHTML) render();
       ({ free: openFreePicker, big: openBigPicker, services: openServices })[head]();
@@ -3000,6 +3121,9 @@
     if (ev.target.closest("[data-theme-toggle]")) return void setTheme(isLight() ? "dark" : "light");
     if (ev.target.closest("[data-chips-more]")) { chipsOpen = !chipsOpen; renderChips(); if (chipsOpen) $("#chipPanel .chip")?.focus(); return; }
     if (ev.target.closest("[data-chips-close]")) return void closeChips();
+    { const sm = ev.target.closest("[data-ss-month]"); if (sm) {
+      if (season.team) { const h = document.getElementById(`ss-${sm.dataset.ssMonth}`); if (h) h.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); return; }
+      season.month = sm.dataset.ssMonth; render(); if (sm.hasAttribute("data-ss-scroll")) scrollToSeason(); return; } }
     { const pt = ev.target.closest("[data-pe-toggle]"); if (pt) { peOpen = !peOpen; try { sessionStorage.setItem("peOpen", peOpen ? "1" : "0"); } catch {} const card = pt.closest(".pe"); card.classList.toggle("is-open", peOpen); pt.setAttribute("aria-expanded", String(peOpen)); pt.textContent = peOpen ? "Hide games" : `See all ${playersEraGames().length} games`; return; } }
     if (chipsOpen && !ev.target.closest("#chipPanel")) closeChips(); // tap outside closes it
     if (chipsOpen && ev.target.closest("#chipPanel [data-league]")) chipsOpen = false; // picking a league closes it
@@ -3088,7 +3212,7 @@
     if (t.dataset.game) { ev.preventDefault(); return void openGame(t.dataset.game, { back: t.closest("#modal") ? modalKind : null }); }
     if (t.dataset.team) { ev.preventDefault(); return void openTeam(t.dataset.team); }
     if (t.dataset.league || t.dataset.price) {
-      if (t.dataset.league) state.league = t.dataset.league;
+      if (t.dataset.league) { state.league = t.dataset.league; if (location.hash.startsWith("#season")) history.replaceState(history.state, "", location.pathname + location.search); }
       if (t.dataset.price) state.price = t.dataset.price;
       if (t.tagName === "A") { // footer links: go to the games view, then scroll up
         ev.preventDefault();
@@ -3239,6 +3363,19 @@
     if (e.key === "/" && !typing && $("#modal").hidden) { e.preventDefault(); $("#search").focus(); }
   });
   window.addEventListener("hashchange", route);
+  // Season schedule day headings pin just under the top bar (which tucks away on phones when scrolling down).
+  { const mast = $(".masthead");
+    if (mast) {
+      const setStick = () => document.documentElement.style.setProperty("--ss-stick", `${mast.classList.contains("tucked") ? 0 : mast.offsetHeight}px`);
+      setStick();
+      if (window.ResizeObserver) new ResizeObserver(setStick).observe(mast);
+      new MutationObserver(setStick).observe(mast, { attributes: true, attributeFilter: ["class"] });
+    } }
+  document.addEventListener("change", (e) => {
+    if (!e.target.matches("[data-ss-team]")) return;
+    season.team = e.target.value; season.month = "";
+    render(); seasonHash(); scrollToSeason();
+  });
 
   // Phones: price and region live behind one "Filters" button so the header is a row shorter.
   $("#filterToggle")?.addEventListener("click", () => {

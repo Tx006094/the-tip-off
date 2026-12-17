@@ -2307,3 +2307,52 @@ button.w27v-row:hover { border-color: color-mix(in srgb, #f97316 55%, transparen
 }
 @keyframes peIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .pe.is-open .pe-days { animation: none; } }
+
+/* ---------- Season schedule (WNBA / Unrivaled pages) ---------- */
+.ss { margin: 32px 0; padding: 0 var(--edge, 16px); scroll-margin-top: calc(var(--ss-stick, 0px) + 8px); }
+.ss-eyebrow { margin: 0; font: 600 13px var(--font-body); color: var(--muted); }
+.ss-title { margin: 4px 0; font: 800 32px/1.1 var(--font-display); letter-spacing: -.3px; }
+.ss-sum { margin: 0; color: var(--muted); }
+.ss-controls { display: flex; gap: 8px; margin: 16px 0 8px; flex-wrap: wrap; }
+.ss-team { position: relative; flex: 0 0 240px; }
+.ss-team select { width: 100%; height: 44px; appearance: none; -webkit-appearance: none; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: 600 14px var(--font-body); padding: 0 36px 0 12px; border-radius: 0; cursor: pointer; }
+.ss-team::after { content: ""; position: absolute; right: 14px; top: 50%; width: 8px; height: 8px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.ss-months { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border: 1px solid var(--line); background: var(--surface); }
+.ss-months button { min-height: 42px; border: 0; border-right: 1px solid var(--line); background: none; color: var(--muted); font: 600 14px var(--font-body); cursor: pointer; line-height: 1.2; }
+.ss-months button:last-child { border-right: 0; }
+.ss-months button small { display: block; font: 500 11px var(--font-body); color: var(--dim, var(--muted)); }
+.ss-months button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+.ss-months button[aria-pressed="true"] small { color: inherit; opacity: .75; }
+.ss-note { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+.ss-month-h { scroll-margin-top: calc(var(--ss-stick, 0px) + 8px); margin: 28px 0 0; font: 800 22px var(--font-display); }
+.ss-day { margin-top: 20px; }
+.ss-day h4 { position: sticky; top: var(--ss-stick, 0px); z-index: 2; transition: top .2s var(--ease, ease); margin: 0; padding: 8px 0; background: var(--bg); font: 700 13px var(--font-body); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.ss-day h4 em { font-style: normal; color: var(--accent); }
+.ss-row { width: 100%; display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; margin-bottom: 6px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--line); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ss-row:hover, .ss-row.mine { border-left-color: var(--accent); }
+.ss-time { font: 700 14px var(--font-body); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ss-mid { min-width: 0; }
+.ss-match { display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 600; }
+.ss-side { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.ss-side img, .ss-side .mono { width: 28px !important; height: 28px !important; object-fit: contain; flex: none; font-size: 10px; }
+.ss-match .vs { color: var(--muted); font-weight: 500; }
+.ss-full, .ss-ab { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ss-ab { display: none; }
+.ss-ev { display: block; font: 500 12px var(--font-body); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ss-tv { font: 600 12px var(--font-body); padding: 4px 8px; border: 1px solid var(--line); white-space: nowrap; }
+.ss-tv.tba { color: var(--muted); border-style: dashed; }
+.ss-next { display: flex; justify-content: center; margin-top: 20px; }
+.ss-next .btn { min-height: 44px; padding: 0 24px; }
+@media (max-width: 640px) {
+  .ss { margin: 24px 0; }
+  .ss-title { font-size: 26px; }
+  .ss-team, .ss-months { flex: 1 1 100%; }
+  .ss-row { grid-template-columns: 64px minmax(0, 1fr) auto; gap: 8px; padding: 8px 10px; min-height: 60px; }
+  .ss-match, .ss-side { gap: 6px; }
+  .ss-side img, .ss-side .mono { width: 24px !important; height: 24px !important; }
+  .ss-full:not(.ss-title-only) { display: none; }
+  .ss-ab { display: inline; }
+  .ss-tv { font-size: 11px; padding: 3px 6px; }
+}
+.ss-row.no-tv { grid-template-columns: 84px minmax(0, 1fr); }
+@media (max-width: 640px) { .ss-row.no-tv { grid-template-columns: 64px minmax(0, 1fr); } }
