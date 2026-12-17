@@ -568,7 +568,7 @@
     // Flat scoreboard card: league + status on top, one row per team, time/event + channel underneath.
     const right = g.state === "in" ? `<span class="fc-live"><span class="live-badge">LIVE</span>${g.statusText ? `<span class="fc-clock">${esc(g.statusText)}</span>` : ""}</span>`
       : g.state === "post" ? esc(g.statusText || "Final")
-      : esc(g.tba && !g.timeKnown ? whenLabel(g) : dayLabel(g.date, "short"));
+      : esc(g.tba && !g.timeKnown ? whenLabel(g) : `${dayLabel(g.date, "short")} · ${timeLabel(g).replace(/\s+[A-Z]{2,5}$/, "")}`);
     let rows;
     if (g.away) {
       const done = g.state === "post";
@@ -581,13 +581,13 @@
     } else {
       rows = `<div class="fc-ev"><strong>${esc(g.title)}</strong>${g.subtitle ? `<small>${esc(g.subtitle)}</small>` : ""}</div>`;
     }
-    const left = g.state === "pre" ? `<span class="fc-time">${esc(g.tba && !g.timeKnown ? "Time TBA" : timeLabel(g).replace(/\s+[A-Z]{2,5}$/, ""))}</span>${g.expected ? `<small>Expected</small>` : ""}` : `<small>${esc(g.venue || lg.name)}</small>`;
+    // Balanced card: league + when, teams, event, player note, then channel and price pinned to the bottom.
     return `<button type="button" class="card fc" data-game="${esc(g.id)}" data-card-league="${esc(g.league)}" aria-label="${esc(aria)}">
       <div class="fc-top"><span class="fc-lg" style="--c:${lg.color}">${esc(lg.short)}</span><span class="fc-st">${right}</span></div>
       ${rows}
-      ${showcaseName(g) ? `<div class="fc-evname">${ICON.trophy || ""}${esc(showcaseName(g))}</div>` : `<div class="fc-evname is-empty" aria-hidden="true"></div>`}
-      <div class="fc-foot"><div class="fc-left">${left}</div><div class="fc-ch">${priceBadge(g)}${platformTags(g.platforms, 1)}</div></div>
-      <div class="fc-bottom">${hotLineHTML(g)}</div>
+      ${showcaseName(g) ? `<div class="fc-evname">${esc(showcaseName(g))}</div>` : ""}
+      ${hotLineHTML(g)}
+      <div class="fc-foot"><div class="fc-ch">${platformTags(g.platforms, 1)}</div><span class="fc-price">${priceBadge(g)}</span></div>
     </button>`;
   }
 
