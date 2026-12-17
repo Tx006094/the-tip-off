@@ -1100,7 +1100,8 @@
     const real = filtered.filter((g) => !g.tba);
     const hero = pickHero(filtered);
     html += wnba27BannerHTML();
-    if (hero) html += featureHTML(hero, real);
+    const pe = playersEraHTML();
+    if (pe) html += pe; else if (hero) html += featureHTML(hero, real);
 
     const lg = state.league !== "all" ? LEAGUES[state.league] : null;
     if (lg && !real.length) {
@@ -1867,6 +1868,63 @@
     try { turn = (Number(localStorage.getItem("heroTurn")) || 0) + (pickHero.flipped ? 0 : 1); localStorage.setItem("heroTurn", turn); } catch {}
     pickHero.flipped = true;
     return turn % 2 ? unr : top;
+  }
+
+  /* Players Era Showcase feature card: from 6 AM Central on Dec 18 until the last game ends.
+     Add ?pe-preview to the address to see it early. */
+  const PE_START = Date.parse("2026-12-18T12:00:00Z");
+  let peOpen = (() => { try { return sessionStorage.getItem("peOpen") === "1"; } catch { return false; } })();
+  function playersEraGames() {
+    return state.games.filter((g) => g.league === "ncaa" && g.away && /Players Era/i.test(g.note || "")
+      && g.date >= Date.parse("2026-12-19T06:00:00Z") && g.date < Date.parse("2026-12-21T12:00:00Z")).sort((a, b) => a.date - b.date);
+  }
+  function playersEraHTML() {
+    if (state.league !== "all" && state.league !== "ncaa") return "";
+    const preview = /pe-preview/.test(location.search);
+    if (!preview && Date.now() < PE_START) return "";
+    const games = playersEraGames();
+    if (!games.length) return "";
+    const last = games[games.length - 1];
+    if (!preview && (last.state === "post" || Date.now() > last.date.getTime() + 4 * 3600000)) return "";
+    games.forEach((g) => gameById.set(g.id, g));
+    const teams = [...new Map(games.flatMap((g) => [g.away, g.home]).map((t) => [t.id || t.name, t])).values()]
+      .sort((a, b) => (a.rank || 99) - (b.rank || 99));
+    const ranked = teams.every((t) => t.rank);
+    const num = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"][teams.length] || teams.length;
+    const gnum = ["", "One game", "Two games", "Three games", "Four games", "Five games", "Six games", "Seven games", "Eight games"][games.length] || `${games.length} games`;
+    const first = games[0].date, lastD = last.date;
+    const span = dayKey(first) === dayKey(lastD) ? first.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })
+      : `${first.toLocaleDateString(undefined, { weekday: "long" })} & ${lastD.toLocaleDateString(undefined, { weekday: "long" })}, ${first.toLocaleDateString(undefined, { month: "short", day: "numeric" })}–${lastD.toLocaleDateString(undefined, { day: "numeric" })}`;
+    const ab = (t) => esc(t.abbr || t.short);
+    const peLogo = (t, px) => (t.logo ? `<img src="${esc(sizedLogo(t.logo, px))}" alt="" decoding="async" data-initials="${esc(initials(t.name))}">` : logoHTML(t, { size: px / 2 }));
+    const tile = (t) => `<span class="pe-tile">${peLogo(t, 80)}</span>`;
+    const byDay = new Map();
+    for (const g of games) { const k = dayKey(g.date); if (!byDay.has(k)) byDay.set(k, []); byDay.get(k).push(g); }
+    const ch = (g) => (g.platforms[0] ? esc(g.platforms[0].name) : "TBA");
+    const when = (g) => g.state === "in" ? `<span class="live-badge">LIVE</span>` : g.state === "post" ? "Final" : esc(timeLabel(g).replace(/\s+[A-Z]{2,5}$/, ""));
+    const score = (g, t) => (g.state !== "pre" && t.score != null && t.score !== "" ? ` <b class="pe-sc">${esc(t.score)}</b>` : "");
+    const days = [...byDay].map(([k, list]) => `<div class="pe-day"><h3>${esc(new Date(k).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" }))}</h3>
+        ${list.map((g) => `<button type="button" class="pe-game" data-game="${esc(g.id)}" aria-label="${esc(g.away.short)} vs. ${esc(g.home.short)}, ${esc(timeLabel(g))}, ${ch(g)}">
+          <span class="pe-time">${when(g)}</span>
+          <span class="pe-match">${tile(g.away)}<span class="nm">${ab(g.away)}${score(g, g.away)}</span><span class="vs">vs.</span>${tile(g.home)}<span class="nm">${ab(g.home)}${score(g, g.home)}</span></span>
+          <span class="pe-ch">${ch(g)}</span></button>`).join("")}</div>`).join("");
+    const next = games.find((g) => g.state !== "post") || games[0];
+    return `<article class="pe${peOpen ? " is-open" : ""}" aria-labelledby="peTitle">
+      <div class="pe-in">
+        <div class="pe-head">
+          <div class="pe-eyebrow"><b>Featured event</b> · Division I College</div>
+          <h2 class="pe-title" id="peTitle">Players Era Showcase</h2>
+          <p class="pe-sub">${num} ${ranked ? "ranked " : ""}teams. ${gnum}. ${esc(span)}.</p>
+        </div>
+        <ul class="pe-teams" aria-label="Teams in the showcase">${teams.map((t) => `<li class="pe-team"><button type="button" data-team="${esc(`ncaa:${t.id}`)}" aria-label="${esc(t.name || t.short)} schedule"><span class="pe-tile pe-tile-lg">${peLogo(t, 160)}</span><span class="pe-nm">${t.rank ? `<i>${t.rank}</i>` : ""}${esc(t.short)}</span></button></li>`).join("")}</ul>
+        <button type="button" class="btn pe-more" data-pe-toggle aria-expanded="${peOpen}" aria-controls="peDays">${peOpen ? "Hide games" : `See all ${games.length} games`}</button>
+        <div class="pe-days" id="peDays">${days}</div>
+        <div class="pe-foot">
+          <button type="button" class="btn pe-btn-light" data-game="${esc(next.id)}">Where to watch</button>
+          <button type="button" class="btn pe-btn-ghost" data-open-big>Must-Watch Games <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+    </article>`;
   }
 
   function featureHTML(g, real) {
@@ -2942,6 +3000,7 @@
     if (ev.target.closest("[data-theme-toggle]")) return void setTheme(isLight() ? "dark" : "light");
     if (ev.target.closest("[data-chips-more]")) { chipsOpen = !chipsOpen; renderChips(); if (chipsOpen) $("#chipPanel .chip")?.focus(); return; }
     if (ev.target.closest("[data-chips-close]")) return void closeChips();
+    { const pt = ev.target.closest("[data-pe-toggle]"); if (pt) { peOpen = !peOpen; try { sessionStorage.setItem("peOpen", peOpen ? "1" : "0"); } catch {} const card = pt.closest(".pe"); card.classList.toggle("is-open", peOpen); pt.setAttribute("aria-expanded", String(peOpen)); pt.textContent = peOpen ? "Hide games" : `See all ${playersEraGames().length} games`; return; } }
     if (chipsOpen && !ev.target.closest("#chipPanel")) closeChips(); // tap outside closes it
     if (chipsOpen && ev.target.closest("#chipPanel [data-league]")) chipsOpen = false; // picking a league closes it
     { const ct = ev.target.closest("[data-conf-toggle]"); if (ct) { const on = ct.getAttribute("aria-expanded") !== "true"; ct.setAttribute("aria-expanded", String(on)); if (on) $("#schedConf")?.focus(); return; } }
