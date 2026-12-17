@@ -361,6 +361,7 @@
       <div class="w27-actions">
         <button type="button" class="btn btn-primary" data-game="wnba-2027-open">See opening night</button>
         <a class="btn btn-ghost" href="#teams">Follow your team</a>
+        <a class="btn btn-ghost" href="https://www.swishappeal.com/wnba-content/92216/schedule-release-2027-opening-day-tip-off-may-7-liberty-comets-tempo-mystics-dream-fever-valkyries-wings-fire-mercury-storm-sky-aces-sparks-lynx" target="_blank" rel="noopener">${ICON.play}Team release videos</a>
       </div>
     </section>`;
   }

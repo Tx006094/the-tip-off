@@ -1799,4 +1799,4 @@ html { -webkit-tap-highlight-color: transparent; }
 .w27-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .w27-x { position: absolute; top: 8px; right: 10px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); font-size: 22px; cursor: pointer; }
 .w27-x:hover { background: color-mix(in srgb, var(--text, #fff) 8%, transparent); }
-@media (max-width: 640px) { .w27-actions { display: grid; grid-template-columns: 1fr 1fr; } .w27-actions .btn { justify-content: center; } }
+@media (max-width: 640px) { .w27-actions { display: grid; grid-template-columns: 1fr 1fr; } .w27-actions .btn:first-child { grid-column: 1 / -1; } .w27-actions .btn { justify-content: center; } }
