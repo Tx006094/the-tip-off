@@ -2030,11 +2030,17 @@
     renderTicker();
   }
 
+  let chipsOpen = false;
+  function closeChips() { if (!chipsOpen) return; chipsOpen = false; renderChips(); $("[data-chips-more]")?.focus(); }
   function renderChips() {
     const chips = [["all", "All leagues", ""], ...Object.values(LEAGUES).map((l) => [l.id, l.name, l.color])];
     $("#leagueChips").innerHTML = chips.map(([id, name, c]) =>
       `<button type="button" class="chip" data-league="${id}" aria-pressed="${state.league === id}"${c ? ` style="--c:${c}"` : ""}>${c ? '<span class="dot" aria-hidden="true"></span>' : ""}${id === "all" ? `All<span class="chip-long"> leagues</span>` : esc(name)}</button>`).join("")
-      + `<button type="button" class="chip chip-more" data-chips-more aria-expanded="${$("#leagueChips").classList.contains("is-open")}">${$("#leagueChips").classList.contains("is-open") ? "Fewer" : `+${chips.length - 2}<span class="sr-only"> more leagues</span>`}</button>`;
+      + `<button type="button" class="chip chip-more" data-chips-more aria-expanded="${chipsOpen}" aria-controls="chipPanel">+${chips.length - 2}<span class="sr-only"> more leagues</span></button>`
+      + (chipsOpen ? `<div class="chip-panel" id="chipPanel" role="dialog" aria-label="More leagues">
+          <div class="cp-head"><span>More leagues</span><button type="button" class="cp-x" data-chips-close aria-label="Close more leagues"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+          <div class="cp-grid">${chips.slice(2).map(([id, name, c]) => `<button type="button" class="chip" data-league="${id}" aria-pressed="${state.league === id}" style="--c:${c}"><span class="dot" aria-hidden="true"></span>${esc(name)}</button>`).join("")}</div>
+        </div>` : "");
     $$("#priceSeg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.price === state.price)));
     $$("#regionSeg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.region === state.region)));
     const ft = $("#filterToggle");
@@ -2841,6 +2847,7 @@
   // ---------- routing ----------
   // #home | #teams | #platforms | #team/<key> | #game/<id>
   let keepQueryOnRoute = false;
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && chipsOpen) closeChips(); });
   function route(e) {
     if (e && skipNextRoute) { skipNextRoute = false; return; }
     openVia = e ? "nav" : "load";
@@ -2925,7 +2932,10 @@
 
   document.addEventListener("click", (ev) => {
     if (ev.target.closest("[data-theme-toggle]")) return void setTheme(isLight() ? "dark" : "light");
-    if (ev.target.closest("[data-chips-more]")) { $("#leagueChips").classList.toggle("is-open"); return void renderChips(); }
+    if (ev.target.closest("[data-chips-more]")) { chipsOpen = !chipsOpen; renderChips(); if (chipsOpen) $("#chipPanel .chip")?.focus(); return; }
+    if (ev.target.closest("[data-chips-close]")) return void closeChips();
+    if (chipsOpen && !ev.target.closest("#chipPanel")) closeChips(); // tap outside closes it
+    if (chipsOpen && ev.target.closest("#chipPanel [data-league]")) chipsOpen = false; // picking a league closes it
     { const ct = ev.target.closest("[data-conf-toggle]"); if (ct) { const on = ct.getAttribute("aria-expanded") !== "true"; ct.setAttribute("aria-expanded", String(on)); if (on) $("#schedConf")?.focus(); return; } }
     if (ev.target.closest("[data-w27-videos]")) return void openW27Videos();
     { const pv = ev.target.closest("[data-w27-play]"); if (pv) return void playW27Video(pv.dataset.w27Play); }

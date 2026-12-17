@@ -2204,3 +2204,20 @@ button.w27v-row:hover { border-color: color-mix(in srgb, #f97316 55%, transparen
   .stat-free dt::after { content: " →"; color: var(--free); font-weight: 700; }
   .w27-actions .btn { grid-column: auto !important; }
 }
+
+/* Phone: "+N" opens a dropdown card of the other leagues */
+.chip-panel { display: none; }
+@media (max-width: 640px) {
+  #leagueChips, #leagueChips.is-open { flex-wrap: nowrap; }
+  #leagueChips > .chip:nth-child(n + 3):not(.chip-more) { display: none !important; }
+  #leagueChips:has(> .chip:nth-child(n + 3)[aria-pressed="true"]) > .chip:nth-child(2) { display: none !important; }
+  #leagueChips:has(> .chip:nth-child(n + 3)[aria-pressed="true"]) > .chip[aria-pressed="true"] { display: inline-flex !important; }
+  #leagueChips > .chip-more[aria-expanded="true"] { background: var(--text) !important; color: var(--bg) !important; opacity: 1 !important; border-color: var(--text) !important; }
+  #filters { position: relative; }
+  .chip-panel { display: block; position: absolute; left: 16px; right: 16px; top: calc(100% - 4px); z-index: 60; background: var(--bg-elev); border: 1px solid color-mix(in srgb, var(--text) 13%, transparent); box-shadow: 0 12px 32px rgba(0,0,0,.14); padding: 8px 16px 16px; }
+  .cp-head { display: flex; align-items: center; justify-content: space-between; font: 700 13px var(--font-body); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .cp-x { width: 44px; height: 44px; margin-right: -12px; display: grid; place-items: center; background: none; border: 0; color: var(--text); cursor: pointer; }
+  .cp-x svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2; fill: none; }
+  .cp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cp-grid .chip { display: flex !important; width: 100%; min-height: 44px; justify-content: flex-start; margin: 0; white-space: nowrap; }
+}
