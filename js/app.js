@@ -2372,7 +2372,7 @@
     return null;
   }
   const bigGames = () => state.games
-    .filter((g) => !g.tba && g.state !== "post" && bigTier(g))
+    .filter((g) => !g.tba && g.state !== "post" && bigTier(g) && (state.league === "all" || g.league === state.league))
     .sort((a, b) => a.date - b.date);
   function bigPickerHTML() {
     const games = bigGames();
