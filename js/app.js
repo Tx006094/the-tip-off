@@ -2432,10 +2432,8 @@
       if (!byDay.has(k)) byDay.set(k, []);
       byDay.get(k).push(g);
     }
-    // Within each day: biggest matchups first, then by tip-off time.
-    const order = { top10: 0, both: 1, event: 2, tv: 3 };
-    const bestRank = (g) => Math.min(g.home.rank || 99, g.away.rank || 99);
-    for (const list of byDay.values()) list.sort((x, y) => order[bigTier(x).id] - order[bigTier(y).id] || bestRank(x) - bestRank(y) || x.date - y.date);
+    // Within each day: in tip-off order.
+    for (const list of byDay.values()) list.sort((x, y) => x.date - y.date);
     const fullDay = (d) => d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
     const days = [...byDay].map(([k, list]) => `<h3>${esc(["Today", "Tomorrow"].includes(dayLabel(new Date(k))) ? `${dayLabel(new Date(k))} · ${fullDay(new Date(k))}` : fullDay(new Date(k)))} <span class="picker-count">${plural(list.length, "game")}</span></h3>
         <div class="sched">${list.map((g) => schedItemHTML(g, { tag: true })).join("")}</div>`).join("");
