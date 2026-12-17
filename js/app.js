@@ -346,35 +346,38 @@
     });
   }
   // Each team's own 2027 schedule-release video (team sites / YouTube), Dec 2026. "" = none found.
+  // Every team posted its 2027 schedule release video on Instagram. Handles taken from each team's official site.
   const W27_VIDEOS = [
-    ["Atlanta Dream", "20th Season Dream Tour", "https://youtu.be/GhyUiSvhOIg"],
-    ["Chicago Sky", "Presented by United", "https://sky.wnba.com/watch/video/chicago-sky-2027-schedule-release-presented-by-united"],
-    ["Dallas Wings", "", "https://wings.wnba.com/news/dallas-wings-announce-2027-schedule"],
-    ["Golden State Valkyries", "Starring Gabby Williams", "https://valkyries.wnba.com/news/valkyries-announce-2027-regular-season-schedule-presented-by-kaiser-permanente-20261214"],
-    ["Houston Comets", "", "https://comets.wnba.com/"],
-    ["Indiana Fever", "'Twas the Night Before Schedule Release", "https://fever.wnba.com/watch/video/twas-the-night-before-schedule-release"],
-    ["Las Vegas Aces", "", "https://www.instagram.com/lvaces/"],
-    ["Los Angeles Sparks", "2027 Schedule Reveal", "https://youtu.be/i0N6wRgkj_c"],
-    ["Minnesota Lynx", "No video this year", ""],
-    ["New York Liberty", "The Traitors x Liberty", "https://liberty.wnba.com/watch/video/the-traitors-ny-liberty-2027-schedule-release"],
-    ["Phoenix Mercury", "", "https://www.instagram.com/phoenixmercury/"],
-    ["Portland Fire", "Every Rival Has a Rhythm", "https://fire.wnba.com/watch/video/every-rival-has-a-rhythm-2027-season-schedule"],
-    ["Seattle Storm", "", "https://storm.wnba.com/news/storm-announces-2027-regular-season-schedule"],
-    ["Toronto Tempo", "Schedule Release 2027", "https://tempo.wnba.com/watch/video/schedule-release-2027"],
-    ["Washington Mystics", "30 Seasons at Home", "https://youtu.be/q4a9qQmSgNw"],
+    ["Atlanta Dream", "@atlantadream", "https://www.instagram.com/atlantadream/reels/"],
+    ["Chicago Sky", "@chicagosky", "https://www.instagram.com/chicagosky/reels/"],
+    ["Dallas Wings", "@dallaswings", "https://www.instagram.com/dallaswings/reels/"],
+    ["Golden State Valkyries", "@valkyries", "https://www.instagram.com/valkyries/reels/"],
+    ["Houston Comets", "@houcomets", "https://www.instagram.com/houcomets/reels/"],
+    ["Indiana Fever", "@indianafever", "https://www.instagram.com/indianafever/reels/"],
+    ["Las Vegas Aces", "@lvaces", "https://www.instagram.com/lvaces/reels/"],
+    ["Los Angeles Sparks", "@la_sparks", "https://www.instagram.com/la_sparks/reels/"],
+    ["Minnesota Lynx", "@minnesotalynx", "https://www.instagram.com/minnesotalynx/reels/"],
+    ["New York Liberty", "@nyliberty", "https://www.instagram.com/nyliberty/reels/"],
+    ["Phoenix Mercury", "@phoenixmercury", "https://www.instagram.com/phoenixmercury/reels/"],
+    ["Portland Fire", "@portlandfirewnba", "https://www.instagram.com/portlandfirewnba/reels/"],
+    ["Seattle Storm", "@seattlestorm", "https://www.instagram.com/seattlestorm/reels/"],
+    ["Toronto Tempo", "@torontotempo", "https://www.instagram.com/torontotempo/reels/"],
+    ["Washington Mystics", "@washmystics", "https://www.instagram.com/washmystics/reels/"],
   ];
   function openW27Videos() {
     const logoOf = (n) => state.teams.find((t) => t.league === "wnba" && t.name === n);
     const rows = W27_VIDEOS.map(([team, label, url]) => {
       const tm = logoOf(team);
       const where = !url ? "" : /instagram/.test(url) ? "Instagram" : /youtu/.test(url) ? "YouTube" : /\/watch\/video\//.test(url) ? "Watch" : "Team site";
-      const inner = `<span class="w27v-logo">${tm ? logoHTML(tm, { size: 36 }) : ""}</span>
+      const NEW = { "Houston Comets": "1611661316", "Toronto Tempo": "1611661332" };
+      const fallback = NEW[team] ? `<img src="https://cdn.wnba.com/logos/wnba/${NEW[team]}/primary/${isLight() ? "L" : "D"}/logo.svg" alt="" width="36" height="36">` : "";
+      const inner = `<span class="w27v-logo">${tm ? logoHTML(tm, { size: 36 }) : fallback}</span>
         <span class="w27v-name"><strong>${esc(team)}</strong><small>${esc(label || (where === "Instagram" ? "On their Instagram" : "On the team's schedule page"))}</small></span>
-        ${where ? `<span class="w27v-go">${where === "Watch" || where === "YouTube" ? ICON.play : ""}${esc(where)}</span>` : ""}`;
+        ${where ? `<span class="w27v-go">${ICON.play}${esc(where)}</span>` : ""}`;
       return url ? `<a class="w27v-row" href="${esc(url)}" target="_blank" rel="noopener">${inner}</a>` : `<div class="w27v-row is-none">${inner}</div>`;
     }).join("");
     openModal(`<div class="w27v"><h2 id="modalTitle" class="w27v-title">2027 schedule release videos</h2>
-      <p class="w27v-sub">How every WNBA team revealed its 2027 schedule.</p><div class="w27v-list">${rows}</div></div>`, "2027 schedule release videos");
+      <p class="w27v-sub">Every team posted its schedule reveal on Instagram. Tap a team to open its reels.</p><div class="w27v-list">${rows}</div></div>`, "2027 schedule release videos");
   }
 
   // Banner for 10 days after we first saw the schedule, until closed.
