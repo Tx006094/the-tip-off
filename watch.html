@@ -44,9 +44,10 @@
     * { box-sizing:border-box; }
     body { margin:0; background:var(--bg); color:var(--text); font-family:var(--font-body); -webkit-font-smoothing:antialiased; }
     .wrap { max-width:1200px; margin:0 auto; padding:0 var(--gutter); }
-    .top { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 0; border-bottom:1px solid var(--line); }
-    .top a.home { display:flex; align-items:center; gap:8px; }
-    .top a.home img:first-child { height:34px; width:auto; } .top a.home img:last-child { height:26px; width:auto; }
+    .top { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 0; border-bottom:1px solid var(--line); }
+    .top a.home { display:flex; align-items:center; gap:10px; }
+    .top a.home img:first-child { height:46px; width:auto; } .top a.home img:last-child { height:38px; width:auto; }
+    @media (max-width:560px) { .top a.home img:first-child { height:40px; } .top a.home img:last-child { height:32px; } }
     .top .back { color:var(--muted); text-decoration:none; font-weight:600; font-size:14px; }
     .hero { text-align:center; padding:clamp(28px,5vw,52px) 0 22px; }
     .hero img { width:min(520px,90%); height:auto; border-radius:8px; }
