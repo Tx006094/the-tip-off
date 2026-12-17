@@ -617,7 +617,11 @@
       const home = `${g.league}:${g.home?.id}` === p.team, opp = home ? g.away : g.home;
       const when = g.state === "in" ? "Live now" : `${dayLabel(g.date)} · ${clock(g)}`;
       const ch = g.platforms.length ? g.platforms.slice(0, 2).map((x) => x.name).join(", ") : "Channel TBA";
-      next = `<div class="pc-next"><span><small>${g.state === "in" ? "Playing now" : "Next game"}</small><b>${home ? "vs." : "at"} ${esc(opp?.short || opp?.name || "")}</b><span>${esc(when)} · ${esc(ch)}</span></span>
+      const me = home ? g.home : g.away;
+      const side = (t) => `<span class="pcn-team">${logoHTML(t, { size: 44 })}<b>${esc(t?.short || t?.name || "")}</b></span>`;
+      next = `<div class="pc-next pcn"><small class="pcn-label">${g.state === "in" ? "Playing now" : "Next game"}</small>
+        <div class="pcn-match">${side(me)}<span class="pcn-vs">${home ? "vs." : "at"}</span>${side(opp)}</div>
+        <span class="pcn-when">${g.state === "in" ? '<span class="live-badge">LIVE</span> ' : ""}${esc(when)} · ${esc(ch)}</span>
         <button type="button" class="btn btn-primary" data-game="${esc(g.id)}">${ICON.play}Where to watch</button></div>`;
     }
     const POS = { G: "Guard", F: "Forward", C: "Center" };
@@ -628,14 +632,13 @@
           ${tm?.logo ? `<img class="pcb-mark" src="${esc(tm.logo)}" alt="" aria-hidden="true">` : ""}
           <img class="pcb-shot" src="${esc(headshot(p.shot, 440))}" alt="${esc(p.name)}" width="440" height="320">
           <div class="pcb-id">
-            <div class="pcb-team">${tm ? `<button type="button" class="pc-teamlink" data-team="${esc(p.team)}">${esc(tm.short || tm.name)}</button>` : ""}${pos ? ` · ${esc(pos)}` : ""}</div>
+            <div class="pcb-team">${tm ? esc(tm.short || tm.name) : ""}${pos ? ` · ${esc(pos)}` : ""}</div>
             <h2 id="modalTitle" class="pcb-name">${esc(p.name)}</h2>
-            <span class="pw-tag">${FLAME}${esc(p.tag)}</span>
+            <span class="pcb-streak">${FLAME}${esc(p.tag)}${p.why ? ` · ${esc(p.why)}` : ""}</span>
           </div>
         </div>
-        <div class="pcb-stats">${stat(`PPG (L${p.last})`, p.avg.toFixed(1))}${stat("Best", p.best)}${p.streak >= 2 ? stat("20+ streak", p.streak) : ""}</div>
+        <div class="pcb-stats">${stat(`Points, last ${p.last} games`, p.avg.toFixed(1))}${stat("Best game", p.best)}${p.streak >= 2 ? stat("20-point games in a row", p.streak) : ""}</div>
         <div class="pc-body">
-          ${p.streak >= 2 ? "" : `<p class="pc-why">${FLAME}${esc(p.why)}</p>`}
           ${next}
           ${tm ? `<div class="pc-actions">${favButton(p.team, tm.short || tm.name)}<button type="button" class="btn btn-ghost" data-team="${esc(p.team)}">Full schedule</button></div>` : ""}
         </div></div>`, `${p.name}: Next Game & Where to Watch`);
