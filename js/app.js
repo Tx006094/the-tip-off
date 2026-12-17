@@ -2710,8 +2710,8 @@
     if (tag && g.away) {
       const opp2 = `${rk(g.away)}${esc(g.away.short)} <span class="vs">${g.neutral ? "vs." : "at"}</span> ${rk(g.home)}${esc(g.home.short)}`;
       return `<button type="button" class="sched-item mw-item" data-game="${esc(g.id)}">
-      <div class="d"><b>${esc(timeLabel(g).replace(/\s+[A-Z]{2,5}$/, ""))}</b></div>
-      <div class="o"><span class="mw-match">${opp2}${tier && tier.id !== "event" ? ` <span class="big-tag ${tier.id}">${esc(tier.label)}</span>` : ""}</span>${showcaseName(g) ? `<span class="mw-ev">${esc(showcaseName(g))}</span>` : ""}${res}<div class="platform-row">${badge}${platformTags(g.platforms, 4)}</div></div>
+      <div class="mw-top"><b class="mw-time">${esc(timeLabel(g).replace(/\s+[A-Z]{2,5}$/, ""))}</b>${tier && tier.id !== "event" ? `<span class="big-tag ${tier.id}">${esc(tier.label)}</span>` : ""}</div>
+      <div class="o"><span class="mw-match">${opp2}</span>${showcaseName(g) ? `<span class="mw-ev">${esc(showcaseName(g))}</span>` : ""}${res}<div class="platform-row">${badge}${platformTags(g.platforms, 4)}</div></div>
     </button>`;
     }
     return `<button type="button" class="sched-item" data-game="${esc(g.id)}">
