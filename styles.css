@@ -25,7 +25,7 @@
   --mine: #5eead4; /* games and channels in the viewer's own services */
   --mine-bg: rgba(94, 234, 212, 0.12);
 
-  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Bitter", "Helvetica Neue", Arial, sans-serif;
   --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
   --radius: 14px;
@@ -1864,7 +1864,7 @@ a.w27v-row:hover { border-color: color-mix(in srgb, #f97316 55%, transparent); }
   --text: #f4f4f5; --muted: #c4c4cc; --dim: #a1a1aa; --line: rgba(255,255,255,.1); --line-strong: rgba(255,255,255,.2);
   --accent: #fa4e02; --free: #3ddc97; --free-bg: rgba(61,220,151,.16); --paid: #fbbf24; --paid-bg: rgba(251,191,36,.16);
   --tv: #8ab4ff; --tv-bg: rgba(138,180,255,.16); --event: #e8d5a3; --live: #ff3b3b; --mine: #5eead4; --mine-bg: rgba(94,234,212,.16);
-  --surface: #17171c; --surface-2: #202027; --bg-elev: #111114; color: var(--text);
+  --surface: #17171c; --surface-2: #202027; --bg-elev: #111114; --bg: #0a0a0c; color: var(--text);
 }
 :root[data-theme="light"] .brand-word { filter: brightness(0) saturate(100%) invert(7%); }
 :root[data-theme="light"] :is(.card, .lg-card, .nw-item, .mt-card, .legend, .notice, .w27, .chip, .segmented, .filter-toggle) { box-shadow: var(--shadow); }
@@ -1908,3 +1908,38 @@ a.w27v-row:hover { border-color: color-mix(in srgb, #f97316 55%, transparent); }
 .fc-evname { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 12px; font-weight: 600; color: var(--event); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .fc-evname svg { width: 13px; height: 13px; flex: none; }
 .fc-evname svg { fill: none; stroke: currentColor; stroke-width: 2; }
+
+/* =========================================================
+   Type system: Bitter (headings) + Inter (everything else)
+   ========================================================= */
+:root { --font-display: "Bitter", Georgia, "Times New Roman", serif; --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+body { font-family: var(--font-body); font-weight: 400; font-size: 16px; }
+/* Bitter has one width: drop the condensed settings and the shouty all-caps the old face used */
+[style], * { font-stretch: normal !important; }
+:is(.hero h2, .page-head :is(h1, h2), .m-title, .sec-head h2, .guide-head h2, .guide-cols h2, .w27-title, .w27v-title, .sh-title, .pcb-name, .tsb-name, .lg-card h3, .plat h3, .rail-head h2, .empty h3) { text-transform: none; letter-spacing: -0.01em; }
+/* Hero headline: Bitter 800, 48px */
+.hero h2 { font: 800 clamp(32px, 6vw, 48px)/1.08 var(--font-display); }
+/* Article headline: Bitter 700, 32px (page titles, window titles, banners) */
+:is(.page-head :is(h1, h2), .m-title, .w27-title, .sh-title, .pcb-name, .tsb-name) { font: 700 clamp(26px, 5vw, 32px)/1.15 var(--font-display); }
+/* Section heading: Bitter 700, 24px */
+:is(.sec-head h2, .guide-head h2, .guide-cols h2, .rail-head h2, .w27v-title) { font: 700 24px/1.2 var(--font-display); }
+/* Article card title: Bitter 600, 20px */
+:is(.lg-card h3, .plat h3, .empty h3, .fc-ev strong) { font: 600 20px/1.25 var(--font-display); }
+.nw-text b { font: 600 17px/1.3 var(--font-display); }
+/* Navigation: Inter 600, 14px */
+.tab { font: 600 14px/1 var(--font-body); }
+/* Buttons: Inter 600, 14px */
+:is(.btn, .chip, .segmented button, .filter-toggle, .nw-more, .see-all, .sh-open) { font-family: var(--font-body); font-weight: 600; font-size: 14px; }
+/* Game schedules: Inter 500, 14px */
+:is(.srow, .srow-time, .fc-row, .ts-row) { font-family: var(--font-body); }
+.srow-time { font-weight: 500; font-size: 14px; }
+.fc-nm { font: 600 15px/1.2 var(--font-body); }
+.fc-time { font: 800 20px/1 var(--font-body); }
+/* Scores: Inter 800, 28px (card scores a step smaller so they sit on one row with the name) */
+:is(.m-team .sc, .hero-score) { font-family: var(--font-body); font-weight: 800; }
+.m-team .sc { font-size: 28px; }
+.fc-sc { font: 800 20px/1 var(--font-body); }
+:is(.pcb-stats b, .tsb-band b) { font-family: var(--font-body); font-weight: 800; font-size: 28px; }
+/* Labels and metadata: Inter 500, 12px */
+:is(.pill, .eyebrow, .fc-top, .fc-left small, .nw-text small, .nw-tag, .card-meta, .srow-time small, .pcb-stats small, .tsb-band small) { font-family: var(--font-body); font-weight: 500; font-size: 12px; }
+.fc-lg { font-weight: 700; }

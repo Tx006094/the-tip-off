@@ -1420,10 +1420,10 @@
     const W = 1080, H = 1350, P = 72;
     const c = document.createElement("canvas"); c.width = W; c.height = H;
     const x = c.getContext("2d");
-    try { await Promise.all([document.fonts.load('900 112px "Archivo"'), document.fonts.load('800 32px "Archivo"'), document.fonts.load('700 30px "Inter"')]); } catch { /* fonts optional */ }
+    try { await Promise.all([document.fonts.load('800 112px "Bitter"'), document.fonts.load('800 32px "Bitter"'), document.fonts.load('700 30px "Inter"')]); } catch { /* fonts optional */ }
     const [mark, ...logos] = await Promise.all([shLoad("/assets/brand/tipoff-wordmark.png"), ...games.flatMap((g) => [shLoad(g.away.logo), shLoad(g.home.logo)])]);
     const C = { bg: "#0a0a0c", s1: "#16161a", s2: "#24242b", line: "#2a2a31", text: "#f5f5f7", muted: "#9a9aa3", accent: "#fa4e02", gold: "#e8d5a3" };
-    const font = (w, s, fam = "Archivo", stretch = "normal") => { x.font = `${w} ${s}px "${fam}", "Helvetica Neue", Arial, sans-serif`; try { x.fontStretch = stretch; } catch { /* older browsers */ } };
+    const font = (w, s, fam = "Bitter", stretch = "normal") => { x.font = `${w} ${s}px "${fam}", "Helvetica Neue", Arial, sans-serif`; try { x.fontStretch = stretch; } catch { /* older browsers */ } };
     const rr = (X, Y, w, h, r) => { x.beginPath(); x.roundRect ? x.roundRect(X, Y, w, h, r) : x.rect(X, Y, w, h); };
     x.fillStyle = C.bg; x.fillRect(0, 0, W, H);
     const glow = x.createRadialGradient(W - 80, 60, 0, W - 80, 60, 560);
@@ -1440,7 +1440,7 @@
     // headline: MUST-SEE HOOPS, with even space around the dash
     // Safari ignores fontStretch on canvas, so shrink the headline until it fits the width.
     let hs = 112;
-    const headW = () => { font(900, hs, "Archivo", "condensed"); return ["MUST", "-", "SEE ", "HOOPS"].reduce((w, t) => w + x.measureText(t).width, 0) + 6; };
+    const headW = () => { font(900, hs, "Bitter", "condensed"); return ["MUST", "-", "SEE ", "HOOPS"].reduce((w, t) => w + x.measureText(t).width, 0) + 6; };
     while (headW() > W - P * 2 && hs > 60) hs -= 2;
     x.textBaseline = "alphabetic";
     let hx = P; const hy = 278;
@@ -1466,7 +1466,7 @@
       const cy = y + (rowH - 10) / 2;
       // fit names: full short names, then abbreviations, then a smaller size
       const label = (t, abbr) => (abbr ? t.abbr || t.short : t.short).toUpperCase();
-      const teamW = (t, abbr, s) => { font(800, s, "Archivo", "semi-condensed"); let w = 46 + 12 + x.measureText(label(t, abbr)).width; if (t.rank) { font(800, 22); w += x.measureText(String(t.rank)).width + 8; } return w; };
+      const teamW = (t, abbr, s) => { font(800, s, "Bitter", "semi-condensed"); let w = 46 + 12 + x.measureText(label(t, abbr)).width; if (t.rank) { font(800, 22); w += x.measureText(String(t.rank)).width + 8; } return w; };
       let abbr = false, size = 32;
       const total2 = () => teamW(g.away, abbr, size) + teamW(g.home, abbr, size) + 60;
       if (total2() > nameMax) abbr = true;
@@ -1476,7 +1476,7 @@
         if (logo) { const s = 46, r = Math.min(s / logo.width, s / logo.height); x.drawImage(logo, nx + (s - logo.width * r) / 2, cy - (logo.height * r) / 2, logo.width * r, logo.height * r); }
         nx += 46 + 12;
         if (t.rank) { font(800, 22); x.fillStyle = C.gold; x.fillText(String(t.rank), nx, cy - 6); nx += x.measureText(String(t.rank)).width + 8; }
-        font(800, size, "Archivo", "semi-condensed"); x.fillStyle = C.text; x.fillText(label(t, abbr), nx, cy + 2); nx += x.measureText(label(t, abbr)).width;
+        font(800, size, "Bitter", "semi-condensed"); x.fillStyle = C.text; x.fillText(label(t, abbr), nx, cy + 2); nx += x.measureText(label(t, abbr)).width;
       };
       x.textBaseline = "middle";
       team(g.away, logos[li * 2]);
