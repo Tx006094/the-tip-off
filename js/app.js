@@ -2591,7 +2591,7 @@
     void metaLine;
     {
       const cells = [];
-      if (meta.record) cells.push(["Record", meta.record]);
+      if (meta.record) cells.push(["Record", String(meta.record).replace(/\s*-\s*/g, "–")]);
       const st = /^(\S+)\s+in\s+(.+)$/i.exec(meta.standing || "");
       if (st) cells.push([st[2].replace(/\s+(Conference|Division)\b.*$/i, ""), st[1]]);
       const latest = future[0] || past[0];
@@ -2612,14 +2612,14 @@
       else if (g.state === "in") right = `<span class="live-badge">LIVE</span> ${esc(me.score)}-${esc(op.score)}`;
       else {
         const pi = priceInfo(g.platforms), ch = g.platforms[0];
-        right = ch ? `<span class="ts-tag ${pi.kind === "free" ? "free" : "paid"}">${pi.kind === "free" ? "Free" : "Paid"} · ${esc((pi.free[0] || ch).name)}</span>` : "";
+        right = ch ? `<span class="ts-chip">${esc((pi.free[0] || ch).name)}</span><span class="ts-price ${pi.kind === "free" ? "free" : includedForMe(g) ? "mine" : "paid"}">${pi.kind === "free" ? "Free" : includedForMe(g) ? "Yours" : "Paid"}</span>` : `<span class="ts-tba">Channel TBA</span>`;
       }
       const lg = opLogo(op);
       const isNext = g === future[0] && g.state !== "post";
       const top = g.state === "post" ? right : g.state === "in" ? right : esc(tm(d));
       const under = g.state === "post" ? "Final" : g.state === "in" ? esc(g.statusText || "Live") : right;
       return `<button type="button" class="ts-row tsb-row${isNext ? " is-next" : ""}" data-game="${esc(g.id)}"><span class="ts-dt"><b>${d.getDate()}</b><i>${esc(d.toLocaleDateString([], { weekday: "short" }))}</i></span>
-        <span class="ts-op"><i>${home ? "vs" : "at"}</i>${lg ? `<img src="${esc(lg)}" alt="" width="26" height="26" loading="lazy" onerror="this.style.visibility='hidden'">` : ""}<b>${op.rank ? `<span class="rk">${op.rank}</span>` : ""}${esc(op.short || op.name)}</b></span>
+        <span class="ts-op"><i>${home ? "vs." : "at"}</i>${lg ? `<img src="${esc(lg)}" alt="" width="26" height="26" loading="lazy" onerror="this.style.visibility='hidden'">` : ""}<b>${op.rank ? `<span class="rk">${op.rank}</span>` : ""}${esc(op.short || op.name)}</b></span>
         <span class="ts-r"><span class="ts-top">${top}</span><span class="ts-under">${under}</span></span></button>`;
     };
     const listHTML = (arr) => {

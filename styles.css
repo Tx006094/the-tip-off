@@ -2102,3 +2102,17 @@ body { font-family: var(--font-body); font-weight: 400; font-size: 16px; }
 .sug-name small { margin: 1px 0 0; color: var(--muted); font-size: 12px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sug-all { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 12px; }
 .sug-all .sug-name { display: block; white-space: normal; overflow-wrap: anywhere; }
+
+/* Team schedule (UI/UX pass) */
+.tsb-row .ts-dt { border-radius: 0 !important; }
+.tsb-row .ts-op i { width: 22px; text-align: left; }
+.tsb-row .ts-r { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+.tsb-row .ts-under { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; }
+.ts-chip { background: var(--surface-2); color: var(--text); font: 600 12px var(--font-body); padding: 3px 8px; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ts-price { font: 600 12px var(--font-body); } .ts-price.free { color: var(--free); } .ts-price.paid { color: var(--paid); } .ts-price.mine { color: var(--mine); }
+.ts-tba { color: var(--muted); }
+.tsb-band b { font-variant-numeric: normal; letter-spacing: 0; }
+.ts-tabs { gap: 0; justify-content: stretch; border-bottom: 1px solid var(--line); margin: 4px 0 6px; }
+.ts-tabs button { flex: 1; max-width: none; min-height: 44px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; color: var(--muted); font: 600 14px var(--font-body); }
+.ts-tabs button[aria-selected="true"] { background: none; color: var(--text); border-color: var(--text); }
+.modal .ts-tabs button[aria-selected="true"], :root[data-theme] .ts-tabs button[aria-selected="true"] { color: var(--text) !important; background: none !important; }
