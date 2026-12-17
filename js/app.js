@@ -510,7 +510,8 @@
       const src = sizedLogo(dark, px), fb = dark !== t.logo ? sizedLogo(t.logo, px) : "";
       return `<img src="${esc(src)}" alt="" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" data-initials="${esc(initials(t.name))}"${fb ? ` data-fallback="${esc(fb)}"` : ""}>`;
     }
-    return `<div class="mono" aria-hidden="true">${esc(initials(t?.name))}</div>`;
+    const c = /^#?[0-9a-f]{6}$/i.test(t?.color || "") ? `#${String(t.color).replace("#", "")}` : "#52525b";
+    return `<div class="mono" aria-hidden="true" style="--mc:${c}">${esc(initials(t?.name))}</div>`;
   }
   // Swap broken logos for initials (one listener instead of inline handlers).
   document.addEventListener("error", (e) => {
@@ -899,7 +900,7 @@
     return list;
   }
   const pill = document.createElement("button");
-  pill.type = "button"; pill.className = "next-pill"; pill.hidden = true;
+  pill.type = "button"; pill.className = "next-pill"; pill.hidden = true; pill.setAttribute("aria-label", "Jump to the next game");
   document.body.append(pill);
   let pillTarget = null, pillScrollT = 0;
   function updatePill() {
@@ -1378,7 +1379,7 @@
   function shareText(games) {
     const tz = shZone();
     const rk = (t) => (t.rank ? `#${t.rank} ` : "");
-    const lines = ["🏀 MUST-SEE WOMEN'S BASKETBALL 🔥"];
+    const lines = ["MUST-SEE WOMEN'S BASKETBALL"];
     if (tz) lines.push(`All times ${tz}`);
     let day = "";
     for (const g of games) {
@@ -1888,7 +1889,7 @@
     if (state.q) teams = teams.filter((t) => matchesQuery(teamText(t), state.q));
     const favs = teams.filter((t) => state.favs.has(t.key));
     const order = ["wnba", "unrivaled", "upshot", "fiba", "ncaa"];
-    let html = `<div class="page-head"><h1>Every team, every channel</h1>
+    let html = `<div class="page-head"><h2 class="page-title">Every team, every channel</h2>
       <p class="dek">Follow your favorite teams across the WNBA, women's college basketball, Unrivaled, UpShot, and international basketball. Explore complete game schedules, find out where to watch, and see which broadcasts are free or require a subscription. Star your favorite teams to keep their upcoming games front and center on your home page.</p></div>`;
     if (favs.length) html += `${secHead("My Teams", plural(favs.length, "team"), { color: "var(--paid)" })}<div class="grid team-grid">${favs.map(teamTileHTML).join("")}</div>`;
     for (const lg of order) {
@@ -1937,7 +1938,7 @@
       ["Cable & live-TV networks", state.region === "ca" ? "A TV provider or the network's own streaming plan" : "Cable or a live-TV streaming service", (p) => p.access === "tv", "var(--tv)"],
     ];
     const ca = state.region === "ca";
-    let html = `<div class="page-head"><h1>Streaming services &amp; prices${ca ? " in Canada" : ""}</h1>
+    let html = `<div class="page-head"><h2 class="page-title">Streaming services &amp; prices${ca ? " in Canada" : ""}</h2>
       <p class="dek">Explore the TV channels and streaming services bringing women's basketball to fans across the U.S. and Canada. Compare subscription prices, discover free viewing options, and see how many games each service carries this week. Switch between the U.S. and Canada to find options available in your country, then select any service to view its upcoming games.</p>
       <button type="button" class="btn btn-ghost page-cta" data-open-services>${ICON.tv}${hasServices() ? "Edit my viewing options" : "My Viewing Options"}</button></div>`;
     for (const [title, sub, fn, color] of groups) {
