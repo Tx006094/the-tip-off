@@ -1458,21 +1458,24 @@
     const c = document.createElement("canvas"); c.width = W; c.height = H;
     const x = c.getContext("2d");
     try { await Promise.all([document.fonts.load('800 112px "Bitter"'), document.fonts.load('800 32px "Bitter"'), document.fonts.load('700 30px "Inter"')]); } catch { /* fonts optional */ }
-    const [mark, ...logos] = await Promise.all([shLoad("/assets/brand/tipoff-wordmark.png"), ...games.flatMap((g) => [shLoad(g.away.logo), shLoad(g.home.logo)])]);
-    const C = { bg: "#0a0a0c", s1: "#16161a", s2: "#24242b", line: "#2a2a31", text: "#f5f5f7", muted: "#9a9aa3", accent: "#fa4e02", gold: "#e8d5a3" };
+    const lg = (u) => (u || "").replace("/primary/D/", "/primary/L/");
+    const [mark, ...logos] = await Promise.all([shLoad("/assets/brand/tipoff-wordmark.png"), ...games.flatMap((g) => [shLoad(lg(g.away.logo)), shLoad(lg(g.home.logo))])]);
+    const C = { bg: "#ffffff", s1: "#f6f5f2", s2: "#ffffff", line: "#e4e2dc", text: "#16161a", muted: "#55555e", accent: "#c2410c", gold: "#c2410c" };
     const font = (w, s, fam = "Bitter", stretch = "normal") => { x.font = `${w} ${s}px "${fam}", "Helvetica Neue", Arial, sans-serif`; try { x.fontStretch = stretch; } catch { /* older browsers */ } };
     const rr = (X, Y, w, h, r) => { x.beginPath(); x.roundRect ? x.roundRect(X, Y, w, h, r) : x.rect(X, Y, w, h); };
     x.fillStyle = C.bg; x.fillRect(0, 0, W, H);
-    const glow = x.createRadialGradient(W - 80, 60, 0, W - 80, 60, 560);
-    glow.addColorStop(0, "rgba(250,78,2,.24)"); glow.addColorStop(1, "rgba(250,78,2,0)");
-    x.fillStyle = glow; x.fillRect(0, 0, W, H);
+    x.fillStyle = C.accent; x.fillRect(0, 0, W, 12); // brand bar
     // top: wordmark + time zone pill
-    if (mark) { const h = 64, w = mark.width * (h / mark.height); x.drawImage(mark, P, 72, w, h); }
+    if (mark) {
+      const h = 64, w = Math.round(mark.width * (h / mark.height)), m = document.createElement("canvas"); m.width = w * 2; m.height = h * 2;
+      const mx = m.getContext("2d"); mx.drawImage(mark, 0, 0, m.width, m.height); mx.globalCompositeOperation = "source-in"; mx.fillStyle = C.text; mx.fillRect(0, 0, m.width, m.height);
+      x.drawImage(m, P, 72, w, h);
+    }
     const tz = shZone(), pill = `ALL TIMES ${tz}`.trim();
     font(800, 22); x.letterSpacing = "3px";
     const pw = x.measureText(pill).width + 48;
-    x.strokeStyle = "rgba(232,213,163,.45)"; x.lineWidth = 2; rr(W - P - pw, 78, pw, 52, 26); x.stroke();
-    x.fillStyle = C.gold; x.textBaseline = "middle"; x.textAlign = "center"; x.fillText(pill, W - P - pw / 2 + 1, 105);
+    x.strokeStyle = C.line; x.lineWidth = 2; rr(W - P - pw, 78, pw, 52, 0); x.stroke();
+    x.fillStyle = C.muted; x.textBaseline = "middle"; x.textAlign = "center"; x.fillText(pill, W - P - pw / 2 + 1, 105);
     x.letterSpacing = "0px"; x.textAlign = "left";
     // headline: MUST-SEE HOOPS, with even space around the dash
     // Safari ignores fontStretch on canvas, so shrink the headline until it fits the width.
@@ -1499,7 +1502,7 @@
         font(800, 24); x.letterSpacing = "3px"; x.fillStyle = C.accent; x.textBaseline = "middle";
         x.fillText(d.toUpperCase(), P, y + 12); x.letterSpacing = "0px"; y += 36;
       }
-      x.fillStyle = C.s1; rr(P, y, W - P * 2, rowH - 10, 20); x.fill();
+      x.fillStyle = C.s1; rr(P, y, W - P * 2, rowH - 10, 0); x.fill(); x.fillStyle = C.accent; x.fillRect(P, y, 6, rowH - 10);
       const cy = y + (rowH - 10) / 2;
       // fit names: full short names, then abbreviations, then a smaller size
       const label = (t, abbr) => (abbr ? t.abbr || t.short : t.short).toUpperCase();
@@ -1522,7 +1525,7 @@
       // channel badge, then time to its left
       const ch = shChan(g);
       font(800, 22); const bw = Math.min(200, x.measureText(ch).width + 32);
-      x.fillStyle = C.s2; rr(W - P - 24 - bw, cy - 22, bw, 44, 12); x.fill();
+      x.fillStyle = C.s2; rr(W - P - 24 - bw, cy - 22, bw, 44, 0); x.fill(); x.strokeStyle = C.line; x.lineWidth = 2; x.stroke();
       x.fillStyle = C.text; x.textAlign = "center"; x.fillText(ch, W - P - 24 - bw / 2, cy + 1, bw - 16);
       font(700, 30, "Inter"); x.textAlign = "right"; x.fillText(shTime(g), W - P - 24 - bw - 24, cy + 1); x.textAlign = "left";
       y += rowH; li++;
