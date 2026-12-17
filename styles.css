@@ -2224,3 +2224,22 @@ button.w27v-row:hover { border-color: color-mix(in srgb, #f97316 55%, transparen
 
 .picker-tz { margin-top: 8px !important; font-size: 14px; }
 .picker-dek:has(+ .picker-tz) { margin-bottom: 0 !important; }
+
+/* Must-Watch Games window (UI/UX pass) */
+.m-hero.big-hero { background: #141418 !important; }
+.m-hero.big-hero::before { display: none !important; }
+.big-hero .picker-dek { color: #c9c9cf; }
+.picker-body h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.mw-item { grid-template-columns: 96px minmax(0, 1fr) !important; align-items: start; }
+.mw-item .d b { font-size: 16px; }
+.mw-match { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.mw-match .vs { color: var(--muted); font-weight: 500; }
+.mw-ev { color: var(--muted); font: 500 14px/1.4 var(--font-body); }
+.mw-item .o { display: flex; flex-direction: column; gap: 8px; }
+.mw-item .platform-row { margin: 0; }
+@media (max-width: 640px) { .mw-item { grid-template-columns: 72px minmax(0, 1fr) !important; } }
+
+.mw-match { display: block !important; }
+.mw-match .rk { margin-right: 4px; }
+.mw-match .big-tag { margin-left: 8px; vertical-align: 2px; }
+.picker-hero .picker-tz { margin-top: -4px !important; }

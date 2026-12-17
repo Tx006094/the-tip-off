@@ -1900,7 +1900,7 @@
         <div class="platform-row hero-platforms"${w27 ? " hidden" : ""}><span class="pill hero-verdict ${verdictCls}">${esc(heroChip)}</span></div>
         <div class="hero-actions">
           <button type="button" class="btn btn-primary" data-game="${esc(g.id)}">${ICON.play}Where to watch</button>
-          ${bigGames().length > 1 ? `<button type="button" class="btn btn-ghost hero-more" data-open-big>Must-Watch Games <span class="hero-more-n">${bigGames().length}</span> <span aria-hidden="true">→</span></button>` : ""}
+          ${bigGames().length > 1 ? `<button type="button" class="btn btn-ghost hero-more" data-open-big>Must-Watch Games <span aria-hidden="true">→</span></button>` : ""}
         </div>
       </div>
     </article>`;
@@ -2392,7 +2392,8 @@
           <button type="button" class="chip" data-free-league="all" aria-pressed="${freeLeague === "all"}">All <em>${all.length}</em></button>
           ${leagues.map((l) => `<button type="button" class="chip" data-free-league="${l.id}" aria-pressed="${freeLeague === l.id}" style="--c:${l.color}"><span class="dot" aria-hidden="true"></span>${esc(l.short)} <em>${all.filter((g) => g.league === l.id).length}</em></button>`).join("")}
         </div>` : "";
-    const days = [...byDay].map(([k, list]) => `<h3>${esc(dayLabel(new Date(k), "long"))} <span class="picker-count">${plural(list.length, "game")}</span></h3>
+    const fullDay = (d) => d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+    const days = [...byDay].map(([k, list]) => `<h3>${esc(["Today", "Tomorrow"].includes(dayLabel(new Date(k))) ? `${dayLabel(new Date(k))} · ${fullDay(new Date(k))}` : fullDay(new Date(k)))} <span class="picker-count">${plural(list.length, "game")}</span></h3>
         <div class="sched">${list.map(schedItemHTML).join("")}</div>`).join("");
     return `<div class="m-hero picker-hero">
         <h2 class="m-title" id="modalTitle" style="text-align:left">${plural(all.length, "free game")}</h2>
@@ -2435,10 +2436,11 @@
     const order = { top10: 0, both: 1, event: 2, tv: 3 };
     const bestRank = (g) => Math.min(g.home.rank || 99, g.away.rank || 99);
     for (const list of byDay.values()) list.sort((x, y) => order[bigTier(x).id] - order[bigTier(y).id] || bestRank(x) - bestRank(y) || x.date - y.date);
-    const days = [...byDay].map(([k, list]) => `<h3>${esc(dayLabel(new Date(k), "long"))} <span class="picker-count">${plural(list.length, "game")}</span></h3>
+    const fullDay = (d) => d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+    const days = [...byDay].map(([k, list]) => `<h3>${esc(["Today", "Tomorrow"].includes(dayLabel(new Date(k))) ? `${dayLabel(new Date(k))} · ${fullDay(new Date(k))}` : fullDay(new Date(k)))} <span class="picker-count">${plural(list.length, "game")}</span></h3>
         <div class="sched">${list.map((g) => schedItemHTML(g, { tag: true })).join("")}</div>`).join("");
     return `<div class="m-hero picker-hero big-hero">
-        <h2 class="m-title" id="modalTitle" style="text-align:left">${plural(games.length, "must-watch game")}</h2>
+        <h2 class="m-title" id="modalTitle" style="text-align:left">Must-Watch Games</h2>
         <p class="picker-dek">Your guide to the biggest games over the next 10 days, featuring Top 25 showdowns, marquee events, and nationally televised games featuring ranked teams. Catch the best teams and biggest stars, with each day's premier matchups listed first.</p>
         <p class="picker-dek picker-tz">Times in ${esc(tzName())}.</p>
       </div>
@@ -2705,6 +2707,13 @@
     const k = priceInfo(g.platforms).kind;
     const badge = g.state === "post" ? "" : k === "free" ? `<span class="access free">Free</span>`
       : includedForMe(g) ? `<span class="access mine">${ICON.check}Yours</span>` : k === "paid" ? `<span class="access paid">Paid</span>` : "";
+    if (tag && g.away) {
+      const opp2 = `${rk(g.away)}${esc(g.away.short)} <span class="vs">${g.neutral ? "vs." : "at"}</span> ${rk(g.home)}${esc(g.home.short)}`;
+      return `<button type="button" class="sched-item mw-item" data-game="${esc(g.id)}">
+      <div class="d"><b>${esc(timeLabel(g).replace(/\s+[A-Z]{2,5}$/, ""))}</b></div>
+      <div class="o"><span class="mw-match">${opp2}${tier && tier.id !== "event" ? ` <span class="big-tag ${tier.id}">${esc(tier.label)}</span>` : ""}</span>${showcaseName(g) ? `<span class="mw-ev">${esc(showcaseName(g))}</span>` : ""}${res}<div class="platform-row">${badge}${platformTags(g.platforms, 4)}</div></div>
+    </button>`;
+    }
     return `<button type="button" class="sched-item" data-game="${esc(g.id)}">
       <div class="d"><b>${esc(dateStr)}</b>${esc(timeLabel(g))}</div>
       <div class="o"><span>${opp}${tier && tier.id !== "event" ? ` <span class="big-tag ${tier.id}">${esc(tier.label)}</span>` : ""}</span>${showcaseName(g) ? `<span>${eventTag(g)}</span>` : ""}${res}<div class="platform-row">${badge}${platformTags(g.platforms, 4)}</div></div>
