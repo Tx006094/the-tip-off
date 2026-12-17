@@ -562,37 +562,31 @@
   function cardHTML(g) {
     gameById.set(g.id, g);
     const lg = LEAGUES[g.league];
-    const status = g.state === "in" ? `<span class="pill live">Live</span>`
-      : g.state === "post" ? `<span class="pill">Final</span>`
-      : `<span class="pill lg" style="--c:${lg.color}">${esc(lg.short)}</span>`;
-    let art, title;
-    if (g.away) {
-      art = `${logoHTML(g.away)}<span class="at">${g.neutral ? "VS" : "@"}</span>${logoHTML(g.home)}`;
-      const row = (t, other) => {
-        const showScore = g.state !== "pre" && t.score !== "";
-        const lost = g.state === "post" && other.winner;
-        return `<div class="team ${lost ? "lost" : ""}"><span>${t.rank ? `<span class="rank">${t.rank}</span>` : ""}${esc(t.short || t.name)}</span>${showScore ? `<span class="score">${esc(t.score)}</span>` : ""}</div>`;
-      };
-      title = row(g.away, g.home) + row(g.home, g.away);
-    } else {
-      art = `<div class="art-title">${esc(g.title)}</div>`;
-      title = `<div class="card-sub">${esc(g.subtitle || "")}</div>`;
-    }
-    const meta = g.state === "in" ? esc(g.statusText) : g.state === "post" ? esc(g.statusText || "Final") : esc(whenLabel(g));
     const price = priceInfo(g.platforms).kind;
     const aria = `${matchupLabel(g)}. ${g.state === "pre" ? whenLabel(g) : g.statusText}. ${price === "free" ? "Free to watch" : includedForMe(g) ? "Included in your services" : price === "paid" ? "Subscription needed" : ""}`;
-    return `<button type="button" class="card" data-game="${esc(g.id)}" data-card-league="${esc(g.league)}" aria-label="${esc(aria)}">
-      <div class="card-art" style="${artBackground(g)}">
-        <div class="card-badges">${status}${priceBadge(g)}</div>
-        ${art}
-        ${eventTag(g, "event-tag card-event")}
-      </div>
-      <div class="card-body">
-        <div class="card-title">${title}</div>
-        <div class="card-meta">${meta}${g.expected ? " · Expected" : ""}</div>
-        <div class="platform-row">${platformTags(g.platforms)}</div>
-        ${hotLineHTML(g)}
-      </div>
+    // Flat scoreboard card: league + status on top, one row per team, time/event + channel underneath.
+    const right = g.state === "in" ? `<span class="fc-live">${esc(g.statusText || "Live")}</span>`
+      : g.state === "post" ? esc(g.statusText || "Final")
+      : esc(g.tba && !g.timeKnown ? whenLabel(g) : dayLabel(g.date, "short"));
+    let rows;
+    if (g.away) {
+      const done = g.state === "post";
+      const row = (t, other) => {
+        const showScore = g.state !== "pre" && t.score !== "";
+        const win = done && t.winner, lose = done && other.winner;
+        return `<div class="fc-row${win ? " win" : ""}${lose ? " lose" : ""}">${logoHTML(t, { size: 34 })}<span class="fc-nm">${t.rank ? `<span class="fc-rk">${t.rank}</span>` : ""}${esc(t.short || t.name)}</span><span class="fc-sc">${showScore ? esc(t.score) : ""}</span><span class="fc-win" aria-hidden="true"></span></div>`;
+      };
+      rows = row(g.away, g.home) + row(g.home, g.away);
+    } else {
+      rows = `<div class="fc-ev"><strong>${esc(g.title)}</strong>${g.subtitle ? `<small>${esc(g.subtitle)}</small>` : ""}</div>`;
+    }
+    const left = g.state === "pre" ? `<span class="fc-time">${esc(g.tba && !g.timeKnown ? "Time TBA" : timeLabel(g).replace(/\s+[A-Z]{2,5}$/, ""))}</span>${g.expected ? `<small>Expected</small>` : ""}` : `<small>${esc(g.venue || lg.name)}</small>`;
+    return `<button type="button" class="card fc" data-game="${esc(g.id)}" data-card-league="${esc(g.league)}" aria-label="${esc(aria)}">
+      <div class="fc-top"><span class="fc-lg" style="--c:${lg.color}">${esc(lg.short)}</span><span class="fc-st">${right}</span></div>
+      ${rows}
+      ${showcaseName(g) ? `<div class="fc-evname">${ICON.trophy || ""}${esc(showcaseName(g))}</div>` : ""}
+      <div class="fc-foot"><div class="fc-left">${left}</div><div class="fc-ch">${priceBadge(g)}${platformTags(g.platforms, 1)}</div></div>
+      ${hotLineHTML(g)}
     </button>`;
   }
 

@@ -1873,3 +1873,38 @@ a.w27v-row:hover { border-color: color-mix(in srgb, #f97316 55%, transparent); }
 :root[data-theme="light"] .tab:is(:hover, .active) { color: var(--text); }
 :root[data-theme="light"] .event-banner { background: #fff !important; }
 :root[data-theme="light"] :is(.pcb-stats, .tsb-band) { background: color-mix(in srgb, var(--tc) 32%, #0a0a0c); }
+
+/* =========================================================
+   Flat game cards (scoreboard style, square corners)
+   ========================================================= */
+.card.fc { display: flex; flex-direction: column; gap: 0; padding: 14px 16px 12px; border-radius: 0; background: var(--surface);
+  border: 1px solid var(--line); text-align: left; color: var(--text); box-shadow: var(--shadow, 0 1px 0 rgba(255,255,255,.05) inset, 0 8px 22px -8px rgba(0,0,0,.8)); }
+@media (hover: hover) { .card.fc:hover { transform: translateY(-2px); border-color: var(--line-strong); } }
+.fc-top { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 6px; min-width: 0; }
+.fc-lg { font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); flex: none; }
+.fc-st { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fc-live { color: var(--live); font-weight: 700; }
+.fc-live::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--live); margin-right: 6px; vertical-align: 1px; animation: blink 1.6s infinite; }
+.fc-top .fc-event { position: static; margin: 0; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; padding: 3px 7px; }
+.fc-row { display: grid; grid-template-columns: 30px 1fr auto 10px; align-items: center; gap: 12px; padding: 5px 0; }
+.fc-row img, .fc-row .mono { width: 30px; height: 30px; object-fit: contain; }
+.fc-nm { font: 800 17px/1.1 var(--font-display); font-stretch: 90%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.fc-rk { color: var(--paid); font: 700 12px var(--font-body); margin-right: 6px; }
+.fc-sc { font: 800 19px/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.fc-row.lose :is(.fc-nm, .fc-sc) { color: var(--muted); }
+.fc-row.win .fc-win { width: 0; height: 0; border: 6px solid transparent; border-right: 7px solid var(--text); border-left: 0; }
+.fc-ev { display: grid; gap: 4px; padding: 6px 0 4px; } .fc-ev strong { font: 800 18px/1.15 var(--font-display); } .fc-ev small { color: var(--muted); }
+.fc-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); min-width: 0; }
+.fc-left { display: flex; align-items: baseline; gap: 8px; min-width: 0; } .fc-left small { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fc-time { font: 800 21px/1 var(--font-display); font-stretch: 85%; white-space: nowrap; }
+.fc-ch { display: flex; gap: 6px; align-items: center; flex: none; }
+.fc-ch .pill, .fc-ch .ptag { border-radius: 0; }
+.card.fc .hot-line { margin: 10px -16px -12px; }
+.w27-cards .card.fc .card-art { display: none; }
+.fc-ch .pill { background: var(--surface-2); }
+.fc-ch .pill.free { background: var(--free-bg); }
+.fc-ch .pill.paid { background: var(--paid-bg); }
+.fc-ch .pill.mine { background: var(--mine-bg); }
+.fc-evname { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 12px; font-weight: 600; color: var(--event); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.fc-evname svg { width: 13px; height: 13px; flex: none; }
+.fc-evname svg { fill: none; stroke: currentColor; stroke-width: 2; }
