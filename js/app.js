@@ -377,12 +377,16 @@
       return `<button type="button" class="w27v-row" data-w27-play="${esc(team)}">${inner}</button>`;
     }).join("");
     openModal(`<div class="w27v"><h2 id="modalTitle" class="w27v-title">2027 schedule release videos</h2>
-      <p class="w27v-sub">The first 50-game season tips off May 7. Tap a team to watch its schedule reveal.</p><div class="w27v-list">${rows}</div></div>`, "2027 schedule release videos");
+      <p class="w27v-sub">The first 50-game season tips off May 7. Tap a team to watch its schedule reveal.</p><div class="w27v-list">${rows}</div>
+      <div class="w27v-actions"><button type="button" class="btn btn-ghost" data-share>${ICON.share}Share all videos</button></div></div>`, "2027 schedule release videos");
+    modalHash("videos");
   }
 
   /** One team's release video, played inside the window (Instagram embed, or YouTube for the Mystics). */
+  const w27Slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   function playW27Video(team) {
-    const v = W27_VIDEOS.find((x) => x[0] === team); if (!v) return;
+    const v = W27_VIDEOS.find((x) => x[0] === team || w27Slug(x[0]) === team); if (!v) return false;
+    team = v[0];
     const [, handle, url, yt] = v;
     const player = yt
       ? `<div class="w27v-yt"><iframe src="https://www.youtube-nocookie.com/embed/${esc(yt)}?autoplay=1" title="${esc(team)} 2027 schedule release" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`
@@ -390,7 +394,8 @@
     openModal(`<div class="w27v w27v-play"><button type="button" class="btn btn-ghost picker-back" data-w27-videos>${ICON.left}All teams</button>
       <h2 id="modalTitle" class="w27v-title">${esc(team)}</h2><p class="w27v-sub">2027 schedule release · ${esc(handle)}${yt ? " · YouTube" : ""}</p>
       <div class="w27v-player">${player}</div>
-      <a class="btn btn-ghost w27v-open" href="${esc(url)}" target="_blank" rel="noopener">Open on Instagram ${ICON.ext}</a></div>`, `${team} 2027 schedule release video`);
+      <div class="w27v-actions"><button type="button" class="btn btn-ghost" data-share>${ICON.share}Share</button><a class="btn btn-ghost w27v-open" href="${esc(url)}" target="_blank" rel="noopener">Open on Instagram ${ICON.ext}</a></div></div>`, `${team} 2027 schedule release video`);
+    modalHash("videos/" + w27Slug(team));
   }
   // Banner for 10 days after we first saw the schedule, until closed.
   function wnba27BannerHTML() {
@@ -2839,6 +2844,12 @@
     if (head === "row") {
       if (!$("#view-" + state.view).innerHTML) render();
       if (!openRow(arg)) setHash(state.view === "home" ? "" : state.view);
+      return;
+    }
+    if (head === "videos") {
+      if (!$("#view-" + state.view).innerHTML) render();
+      const go = () => { if (!arg || playW27Video(arg) === false) openW27Videos(); };
+      if (state.teams.length) go(); else setTimeout(function wait() { state.teams.length ? go() : setTimeout(wait, 200); }, 200);
       return;
     }
     if (head === "free" || head === "big" || head === "services") {
