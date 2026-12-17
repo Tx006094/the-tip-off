@@ -1979,3 +1979,12 @@ body { font-family: var(--font-body); font-weight: 400; font-size: 16px; }
 .card.fc .hot-line img { display: inline-block; margin-right: 6px; }
 .card.fc .hot-line .flame { display: inline-block; width: 14px; height: 14px; margin-right: 4px; }
 .card.fc .hot-line span { -webkit-line-clamp: unset; overflow: visible; }
+
+/* Feature card on WNBA opening night: the opening-night game cards under the title */
+.hero-w27-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 16px 0 20px; max-width: 980px; }
+.hero-w27-cards .card { --bg: #fff; color-scheme: light; }
+:root[data-theme="dark"] .hero-w27-cards .card { --bg: #111114; }
+@media (max-width: 760px) { .hero-w27-cards { grid-template-columns: 1fr; } }
+.hero-w27 .hero-content { max-width: none; width: 100%; }
+.hero-w27-cards { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); max-width: none; }
+.hero-w27-cards .card { text-align: left; }

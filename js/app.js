@@ -1844,15 +1844,17 @@
       : yours.length ? `Yours on ${yours.map((p) => p.name).join(", ")}`
         : pi.kind === "paid" ? "Subscription needed" : "Broadcast TBA";
     const verdictCls = pi.kind === "free" ? "free" : yours.length ? "mine" : pi.kind === "paid" ? "paid" : "tba";
-    const hero = `<article class="hero">
+    const w27 = g.id === "wnba-2027-open" ? wnba27Games().sort((a, b) => a.date - b.date).map(cardHTML).join("") : "";
+    const hero = `<article class="hero${w27 ? " hero-w27" : ""}">
       <div class="hero-bg" style="${artBackground(g)}"></div>
       <div class="hero-logos">${logos}</div>
       <div class="hero-content">
         <span class="eyebrow" style="--c:${lg.color}"><span class="league-tag">${esc(lg.name)}</span>${g.state === "in" ? `<span class="pill live">Live</span>` : "<span>· Featured</span>"}</span>
         <h2>${esc(title)}</h2>
         ${eventTag(g, "event-tag hero-event")}
-        <div class="meta">${esc(g.state === "in" ? g.statusText : whenLabel(g, "long"))}${g.note && !showcaseName(g) ? " · " + esc(g.note) : ""}${!g.away && g.subtitle ? " · " + esc(g.subtitle) : ""}</div>
-        <div class="platform-row hero-platforms"><span class="pill hero-verdict ${verdictCls}">${esc(verdict)}</span>${platformTags(g.platforms, 4)}</div>
+        <div class="meta">${esc(g.state === "in" ? g.statusText : whenLabel(g, "long"))}${g.note && !showcaseName(g) ? " · " + esc(g.note) : ""}${!g.away && g.subtitle && !w27 ? " · " + esc(g.subtitle) : ""}</div>
+        ${w27 ? `<div class="hero-w27-cards">${w27}</div>` : ""}
+        <div class="platform-row hero-platforms"${w27 ? " hidden" : ""}><span class="pill hero-verdict ${verdictCls}">${esc(verdict)}</span>${platformTags(g.platforms, 4)}</div>
         <div class="hero-actions">
           <button type="button" class="btn btn-primary" data-game="${esc(g.id)}">${ICON.play}Where to watch</button>
           ${bigGames().length > 1 ? `<button type="button" class="btn btn-ghost hero-more" data-open-big>More big games <span class="hero-more-n">${bigGames().length}</span> <span aria-hidden="true">→</span></button>` : ""}
