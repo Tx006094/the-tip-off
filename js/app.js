@@ -345,6 +345,38 @@
       link: "https://www.wnba.com/schedule",
     });
   }
+  // Each team's own 2027 schedule-release video (team sites / YouTube), Dec 2026. "" = none found.
+  const W27_VIDEOS = [
+    ["Atlanta Dream", "20th Season Dream Tour", "https://youtu.be/GhyUiSvhOIg"],
+    ["Chicago Sky", "Presented by United", "https://sky.wnba.com/watch/video/chicago-sky-2027-schedule-release-presented-by-united"],
+    ["Dallas Wings", "", "https://wings.wnba.com/news/dallas-wings-announce-2027-schedule"],
+    ["Golden State Valkyries", "Starring Gabby Williams", "https://valkyries.wnba.com/news/valkyries-announce-2027-regular-season-schedule-presented-by-kaiser-permanente-20261214"],
+    ["Houston Comets", "", "https://comets.wnba.com/"],
+    ["Indiana Fever", "'Twas the Night Before Schedule Release", "https://fever.wnba.com/watch/video/twas-the-night-before-schedule-release"],
+    ["Las Vegas Aces", "", "https://www.instagram.com/lvaces/"],
+    ["Los Angeles Sparks", "2027 Schedule Reveal", "https://youtu.be/i0N6wRgkj_c"],
+    ["Minnesota Lynx", "No video this year", ""],
+    ["New York Liberty", "The Traitors x Liberty", "https://liberty.wnba.com/watch/video/the-traitors-ny-liberty-2027-schedule-release"],
+    ["Phoenix Mercury", "", "https://www.instagram.com/phoenixmercury/"],
+    ["Portland Fire", "Every Rival Has a Rhythm", "https://fire.wnba.com/watch/video/every-rival-has-a-rhythm-2027-season-schedule"],
+    ["Seattle Storm", "", "https://storm.wnba.com/news/storm-announces-2027-regular-season-schedule"],
+    ["Toronto Tempo", "Schedule Release 2027", "https://tempo.wnba.com/watch/video/schedule-release-2027"],
+    ["Washington Mystics", "30 Seasons at Home", "https://youtu.be/q4a9qQmSgNw"],
+  ];
+  function openW27Videos() {
+    const logoOf = (n) => state.teams.find((t) => t.league === "wnba" && t.name === n);
+    const rows = W27_VIDEOS.map(([team, label, url]) => {
+      const tm = logoOf(team);
+      const where = !url ? "" : /instagram/.test(url) ? "Instagram" : /youtu/.test(url) ? "YouTube" : /\/watch\/video\//.test(url) ? "Watch" : "Team site";
+      const inner = `<span class="w27v-logo">${tm ? logoHTML(tm, { size: 36 }) : ""}</span>
+        <span class="w27v-name"><strong>${esc(team)}</strong><small>${esc(label || (where === "Instagram" ? "On their Instagram" : "On the team's schedule page"))}</small></span>
+        ${where ? `<span class="w27v-go">${where === "Watch" || where === "YouTube" ? ICON.play : ""}${esc(where)}</span>` : ""}`;
+      return url ? `<a class="w27v-row" href="${esc(url)}" target="_blank" rel="noopener">${inner}</a>` : `<div class="w27v-row is-none">${inner}</div>`;
+    }).join("");
+    openModal(`<div class="w27v"><h2 id="modalTitle" class="w27v-title">2027 schedule release videos</h2>
+      <p class="w27v-sub">How every WNBA team revealed its 2027 schedule.</p><div class="w27v-list">${rows}</div></div>`, "2027 schedule release videos");
+  }
+
   // Banner for 10 days after we first saw the schedule, until closed.
   function wnba27BannerHTML() {
     if (!wnba27?.found || Date.now() - (wnba27.seen || wnba27.at) > 10 * 86400000) return "";
@@ -361,7 +393,7 @@
       <div class="w27-actions">
         <button type="button" class="btn btn-primary" data-game="wnba-2027-open">See opening night</button>
         <a class="btn btn-ghost" href="#teams">Follow your team</a>
-        <a class="btn btn-ghost" href="https://www.swishappeal.com/wnba-content/92216/schedule-release-2027-opening-day-tip-off-may-7-liberty-comets-tempo-mystics-dream-fever-valkyries-wings-fire-mercury-storm-sky-aces-sparks-lynx" target="_blank" rel="noopener">${ICON.play}Team release videos</a>
+        <button type="button" class="btn btn-ghost" data-w27-videos>${ICON.play}Team release videos</button>
       </div>
     </section>`;
   }
@@ -2844,6 +2876,7 @@
   }
 
   document.addEventListener("click", (ev) => {
+    if (ev.target.closest("[data-w27-videos]")) return void openW27Videos();
     if (ev.target.closest("[data-w27-close]")) { try { localStorage.setItem("wnba27Closed", "1"); } catch {} ev.target.closest(".w27")?.remove(); return; }
     const t = ev.target.closest("[data-game],[data-team],[data-league],[data-price],[data-platform],[data-close],[data-scroll],[data-fav],[data-follow],[data-share],[data-retry],[data-anchor],[data-open-free],[data-open-row],[data-free-league],[data-region],[data-open-big],[data-open-services],[data-ics],[data-ics-team],[data-svc-clear],[data-sched-day],[data-sched-all],[data-sched-pick],[data-sched-remove],[data-sched-clear],[data-sched-conf-clear]");
     if (!t) return;
