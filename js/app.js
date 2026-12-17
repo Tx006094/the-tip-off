@@ -587,7 +587,7 @@
       ${rows}
       ${showcaseName(g) ? `<div class="fc-evname">${ICON.trophy || ""}${esc(showcaseName(g))}</div>` : `<div class="fc-evname is-empty" aria-hidden="true"></div>`}
       <div class="fc-foot"><div class="fc-left">${left}</div><div class="fc-ch">${priceBadge(g)}${platformTags(g.platforms, 1)}</div></div>
-      ${hotLineHTML(g)}
+      <div class="fc-bottom">${hotLineHTML(g)}</div>
     </button>`;
   }
 

@@ -1998,3 +1998,24 @@ body { font-family: var(--font-body); font-weight: 400; font-size: 16px; }
 .eyebrow .live-badge { margin-left: 8px; }
 .card.fc .hot-line { padding: 10px 12px; line-height: 1.35; }
 .card.fc .hot-line > * { vertical-align: middle; }
+
+/* Card footer: time never collides with the price and channels (long channel names shorten with …) */
+.card.fc .fc-left { flex: none; }
+.card.fc .fc-ch { flex: 0 1 auto; min-width: 0; justify-content: flex-end; }
+.card.fc .fc-ch .ptag { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+.card.fc .fc-ch .ptag.more, .card.fc .fc-ch .pill { flex: none; }
+/* Two grey lines on every card, same inset length: above the time row and above the player row */
+.card.fc .fc-bottom { margin-top: auto; padding-top: 10px; }
+.card.fc .fc-foot + .fc-bottom { margin-top: 10px; }
+.card.fc .fc-bottom { border-top: 1px solid var(--line); min-height: 52px; display: flex; align-items: center; justify-content: center; margin-bottom: -2px; }
+.card.fc .fc-bottom .hot-line { margin: 0; width: 100%; padding: 0 0 0; background: none; border: 0; }
+.card.fc .fc-bottom .hot-line:hover { background: none; text-decoration: underline; }
+.card.fc .fc-foot, .card.fc .fc-bottom { border-top-color: color-mix(in srgb, var(--text) 13%, transparent); }
+/* Long channel names: drop the price + channels under the time instead of shortening them */
+.card.fc .fc-foot { flex-wrap: wrap; row-gap: 8px; }
+.card.fc .fc-ch { flex: 0 0 auto; max-width: 100%; margin-left: auto; }
+.card.fc .fc-ch .ptag { display: inline-flex; overflow: visible; white-space: nowrap; }
+.card.fc .fc-ch { min-width: 0; flex: 0 1 auto; }
+.card.fc .fc-foot .fc-left + .fc-ch { flex-basis: auto; }
+.card.fc .fc-ch .ptag:not(.more) { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 24px; padding-top: 0; padding-bottom: 0; }
+.card.fc .fc-ch .ptag:not(.more)::before { display: inline-block; vertical-align: middle; margin-right: 6px; position: relative; top: -1px; }
