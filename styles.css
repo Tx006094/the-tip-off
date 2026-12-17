@@ -1988,3 +1988,11 @@ body { font-family: var(--font-body); font-weight: 400; font-size: 16px; }
 .hero-w27 .hero-content { max-width: none; width: 100%; }
 .hero-w27-cards { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); max-width: none; }
 .hero-w27-cards .card { text-align: left; }
+
+/* One live marker everywhere: red box, white bold LIVE */
+.live-badge { display: inline-flex; align-items: center; justify-content: center; flex: none; background: #b3261e; color: #fff !important; font: 800 11px/1 var(--font-body); letter-spacing: .08em; text-transform: uppercase; padding: 4px 7px 3px; border-radius: 0; vertical-align: middle; }
+.fc-live { display: inline-flex; align-items: center; gap: 6px; }
+.fc-live::before, .t-live::before, .live-dot { display: none !important; }
+.sec-head h2 .live-badge { margin-right: 10px; font-size: 12px; position: relative; top: -2px; }
+.t-live { margin-left: 6px; }
+.eyebrow .live-badge { margin-left: 8px; }

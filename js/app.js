@@ -566,7 +566,7 @@
     const price = priceInfo(g.platforms).kind;
     const aria = `${matchupLabel(g)}. ${g.state === "pre" ? whenLabel(g) : g.statusText}. ${price === "free" ? "Free to watch" : includedForMe(g) ? "Included in your services" : price === "paid" ? "Subscription needed" : ""}`;
     // Flat scoreboard card: league + status on top, one row per team, time/event + channel underneath.
-    const right = g.state === "in" ? `<span class="fc-live">${esc(g.statusText || "Live")}</span>`
+    const right = g.state === "in" ? `<span class="fc-live"><span class="live-badge">LIVE</span>${g.statusText ? `<span class="fc-clock">${esc(g.statusText)}</span>` : ""}</span>`
       : g.state === "post" ? esc(g.statusText || "Final")
       : esc(g.tba && !g.timeKnown ? whenLabel(g) : dayLabel(g.date, "short"));
     let rows;
@@ -670,7 +670,7 @@
   }
 
   function secHead(title, sub = "", { color, live, action = "" } = {}) {
-    return `<div class="sec-head"${color ? ` style="--c:${color}"` : ""}><h2>${live ? '<span class="live-dot" aria-hidden="true"></span>' : ""}${esc(title)}</h2>${sub || action ? `<span class="sec-side">${sub ? `<span class="sub">${esc(sub)}</span>` : ""}${action}</span>` : ""}</div>`;
+    return `<div class="sec-head"${color ? ` style="--c:${color}"` : ""}><h2>${live ? '<span class="live-badge">LIVE</span>' : ""}${esc(title)}</h2>${sub || action ? `<span class="sec-side">${sub ? `<span class="sub">${esc(sub)}</span>` : ""}${action}</span>` : ""}</div>`;
   }
   // Each game row is remembered by a short key so "See all" can list it in a pop-up.
   const rowLists = new Map();
@@ -1211,7 +1211,7 @@
     const lg = LEAGUES[g.league];
     const showScore = g.state !== "pre";
     const team = (t, other) => `<span class="srow-team${g.state === "post" && other.winner ? " lost" : ""}">${logoHTML(t)}<span class="srow-name">${t.rank ? `<span class="rk">${t.rank}</span>` : ""}${esc(t.short || t.name)}</span>${showScore && t.score !== "" ? `<span class="sc">${esc(t.score)}</span>` : ""}</span>`;
-    const time = g.state === "in" ? `<span class="srow-live">Live</span>` : g.state === "post" ? "Final" : esc(clock(g));
+    const time = g.state === "in" ? `<span class="live-badge">LIVE</span>` : g.state === "post" ? "Final" : esc(clock(g));
     const sub = g.state === "in" ? esc(g.statusText) : esc(lg.short);
     const mine = [g.away, g.home].some((t) => t?.id && state.favs.has(`${g.league}:${t.id}`));
     return `<button type="button" class="srow${g.state === "post" ? " is-final" : ""}${mine ? " is-mine" : ""}" data-game="${esc(g.id)}">
@@ -1849,7 +1849,7 @@
       <div class="hero-bg" style="${artBackground(g)}"></div>
       <div class="hero-logos">${logos}</div>
       <div class="hero-content">
-        <span class="eyebrow" style="--c:${lg.color}"><span class="league-tag">${esc(lg.name)}</span>${g.state === "in" ? `<span class="pill live">Live</span>` : "<span>· Featured</span>"}</span>
+        <span class="eyebrow" style="--c:${lg.color}"><span class="league-tag">${esc(lg.name)}</span>${g.state === "in" ? `<span class="live-badge">LIVE</span>` : "<span>· Featured</span>"}</span>
         <h2>${esc(title)}</h2>
         ${eventTag(g, "event-tag hero-event")}
         <div class="meta">${esc(g.state === "in" ? g.statusText : whenLabel(g, "long"))}${g.note && !showcaseName(g) ? " · " + esc(g.note) : ""}${!g.away && g.subtitle && !w27 ? " · " + esc(g.subtitle) : ""}</div>
@@ -1874,7 +1874,7 @@
           gameById.set(x.id, x);
           const ch = x.platforms[0];
           return `<li><button type="button" class="rail-item" data-game="${esc(x.id)}" aria-label="${esc(matchupLabel(x))}, ${esc(whenLabel(x))}">
-            <span class="rail-time">${x.state === "in" ? '<span style="color:var(--live)">Live</span>' : esc(clock(x))}<small>${esc(x.state === "in" ? x.statusText : dayLabel(x.date))}</small></span>
+            <span class="rail-time">${x.state === "in" ? '<span class="live-badge">LIVE</span>' : esc(clock(x))}<small>${esc(x.state === "in" ? x.statusText : dayLabel(x.date))}</small></span>
             <span style="min-width:0"><span class="rail-match" style="display:block">${x.away.rank ? `<span class="rk">${x.away.rank}</span>` : ""}${esc(x.away.short)} ${x.neutral ? "vs" : "@"} ${x.home.rank ? `<span class="rk">${x.home.rank}</span>` : ""}${esc(x.home.short)}</span>
             <span class="rail-sub">${ch ? `<span class="ptag ${ch.access}">${esc(ch.name)}</span>` : '<span class="ptag more">TBA</span>'}</span></span>
           </button></li>`;
@@ -2476,7 +2476,7 @@
     } else {
       top = `<h2 class="m-title" id="modalTitle">${esc(g.title)}</h2>${g.id === "wnba-2027-open" ? "" : `<div class="m-when">${esc(g.subtitle || "")}</div>`}`;
     }
-    const when = g.state === "in" ? `<span class="pill live">Live</span> ${esc(g.statusText)}` : g.state === "post" ? esc(g.statusText || "Final") : esc(whenLabel(g, "long"));
+    const when = g.state === "in" ? `<span class="live-badge">LIVE</span> ${esc(g.statusText)}` : g.state === "post" ? esc(g.statusText || "Final") : esc(whenLabel(g, "long"));
     const place = [g.venue, g.city].filter(Boolean).join(" · ");
     const html = `<div class="m-hero" style="${artBackground(g)}">
         <span class="eyebrow" style="--c:${lg.color};justify-content:center"><span class="league-tag">${esc(lg.name)}</span></span>
@@ -2598,7 +2598,7 @@
       
       let right;
       if (g.state === "post") right = `<span class="${me.winner ? "ts-w" : "ts-l"}">${me.winner ? "W" : "L"}</span> ${esc(me.score)}-${esc(op.score)}`;
-      else if (g.state === "in") right = `<span class="ts-live">Live</span> ${esc(me.score)}-${esc(op.score)}`;
+      else if (g.state === "in") right = `<span class="live-badge">LIVE</span> ${esc(me.score)}-${esc(op.score)}`;
       else {
         const pi = priceInfo(g.platforms), ch = g.platforms[0];
         right = ch ? `<span class="ts-tag ${pi.kind === "free" ? "free" : "paid"}">${pi.kind === "free" ? "Free" : "Paid"} · ${esc((pi.free[0] || ch).name)}</span>` : "";
@@ -2691,7 +2691,7 @@
     }
     const yesterday = g.state === "post" && dayKey(g.date) < dayKey(new Date());
     const tag = yesterday ? lastNightTag(g) : null;
-    const status = g.state === "in" ? `<span class="t-live">${esc(g.statusText || "Live")}</span>`
+    const status = g.state === "in" ? `<span class="live-badge">LIVE</span><span class="t-live">${esc(g.statusText || "")}</span>`
       : yesterday ? `<span class="t-final">Last night${tag && tag.k !== "rk" ? ` · ${esc(tag.label)}` : ""}</span>` : `<span class="t-final">Final</span>`;
     const fin = g.state === "post";
     return `<button type="button" class="t-item" data-game="${esc(g.id)}"${tab} aria-label="${esc(matchupLabel(g))}: ${esc(g.away.score)} to ${esc(g.home.score)}">${lgTag}${status}
