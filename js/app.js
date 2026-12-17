@@ -462,6 +462,10 @@
     if (Date.now() < Date.parse("2026-11-30T05:00:00Z")) out.push({ id: "news-tipoff-lottery-2027", league: "wnba",
       headline: "Toronto Tempo win the 2027 WNBA Draft Lottery; Houston picks No. 2. See the full order",
       url: "/draft-lottery", date: new Date("2026-11-16T01:30:00Z"), img: "" });
+    // Pinned for two weeks after the 2027 schedule release (Dec 14, 2026).
+    if (Date.now() < Date.parse("2026-12-29T06:00:00Z")) out.push({ id: "news-tipoff-schedule-videos-2027", league: "wnba",
+      headline: "Watch all 15 WNBA teams' 2027 schedule release videos in one place",
+      url: "/schedule-videos", date: new Date("2026-12-14T17:00:00Z"), img: "" });
     const longest = Math.max(0, ...lists.map((l) => l.length));
     for (let i = 0; i < longest; i++) for (const l of lists) if (l[i]) out.push(l[i]);
     return out;
