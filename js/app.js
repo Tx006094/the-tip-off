@@ -1204,10 +1204,13 @@
   }
   // The day strip keeps its scroll position across refreshes; the first time it lines Today up
   // at the left with a sliver of Yesterday showing, so there's a hint that results sit to the left.
-  let stripScroll = null;
+  let stripScroll = null, stripLead = -1;
   function alignStrip() {
     const s = $("#schedule .sched-days");
     if (!s) return;
+    // Days added before Today (results loading in) shift everything: line Today up again.
+    const tabs = [...s.querySelectorAll(".sched-day")], lead = tabs.findIndex((b) => b.dataset.schedDay === String(dayKey(new Date())));
+    if (lead !== stripLead) { stripLead = lead; stripScroll = null; }
     if (stripScroll == null) {
       const today = s.querySelector(`[data-sched-day="${dayKey(new Date())}"]`) || s.querySelector('[aria-pressed="true"]');
       const prev = s.parentElement.querySelector(".sd-prev"); if (prev) prev.hidden = false;
@@ -1697,7 +1700,7 @@
   function scheduleHTML() {
     if (!schedGames.some((g) => g.away)) return "";
     return `<section class="sched-sec" id="schedule" aria-labelledby="schedTitle">
-      ${secHead("Schedule", `Times in ${tzName()}`, { action: `<button type="button" class="sh-open" data-share-open>${ICON.share}Share games</button>` }).replace("<h2>", '<h2 id="schedTitle">')}
+      ${secHead("Schedule", `Times in ${tzName()}`, { action: `${schedFreeLinkHTML()}<button type="button" class="sh-open" data-share-open>${ICON.share}Share games</button>` }).replace("<h2>", '<h2 id="schedTitle">')}
       <div class="sched-tools">
       <div class="sched-find">
         <div class="sched-find-box">
@@ -1717,6 +1720,16 @@
       </div>
       <div id="schedBody">${schedBodyHTML()}</div>
     </section>`;
+  }
+
+  // "2 free today →" in the Schedule header (replaces the old stats band): today's games still to
+  // come that are free to watch, in the league being viewed. Opens the Free to Watch list.
+  function schedFreeLinkHTML() {
+    const today = dayKey(new Date());
+    const n = state.games.filter((g) => !g.tba && g.state !== "post" && dayKey(g.date) === today
+      && (state.league === "all" || g.league === state.league) && priceInfo(g.platforms).kind === "free").length;
+    if (!n) return "";
+    return `<button type="button" class="sched-free" data-free-league="${state.league === "all" ? "all" : esc(state.league)}" aria-label="${n} ${n === 1 ? "game" : "games"} free to watch today. See them">${n} free<span class="sf-long"> today</span> <span aria-hidden="true">→</span></button>`;
   }
 
   function schedBodyHTML() {
