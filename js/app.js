@@ -1120,6 +1120,7 @@
     // My Teams lives inside the Schedule (team chips under the search)
     schedGames = real.filter((g) => dayKey(g.date) >= today);
     if (lastNight) { const have = new Set(schedGames.map((g) => g.id)); schedGames = schedGames.concat(lastNight.filter((g) => !have.has(g.id) && passesFilters(g))); }
+    { const have = new Set(schedGames.map((g) => g.id)); schedGames = schedGames.concat(pastGames.filter((g) => !have.has(g.id) && passesFilters(g))); }
     html += seasonLg && !inWindow ? seasonHTML(seasonLg) : scheduleHTML();
     if (seasonLg && inWindow) html += seasonHTML(seasonLg, { full: true });
     html += shelfHTML("On National TV", real.filter((g) => g.state === "pre" && g.platforms.some((p) => NATIONAL.has(p.id))), "", { color: "var(--tv)" });
@@ -1145,6 +1146,7 @@
       ? emptyHTML("None of your services carry these games", "Add a service, try All leagues, or switch the filter back to All.")
       : emptyHTML("No games match these filters", "Try All leagues, or switch the price filter back to All.");
     el.innerHTML = html;
+    alignStrip();
   }
 
   // ---------- Last night's finals: the Schedule's "Yesterday" tab and the ticker ----------
@@ -1171,6 +1173,58 @@
       renderTicker();
     });
   }
+  // ---------- Earlier results: the 6 days before yesterday, each loaded only when its tab is tapped ----------
+  const PAST_DAYS = 7;                 // yesterday + 6 more
+  const pastDays = new Map();          // dayKey -> "loading" | "done" | "error"
+  let pastGames = [];
+  const pastLeagues = () => ["ncaa", "wnba"].filter((lg) => (state.league === "all" || state.league === lg)
+    && (state.games.some((g) => g.league === lg && !g.tba && g.away) || (lastNight || []).some((g) => g.league === lg)));
+  function pastKeys() {
+    if (!pastLeagues().length) return [];
+    const out = [];
+    for (let i = PAST_DAYS; i >= 2; i--) { const d = new Date(); d.setDate(d.getDate() - i); out.push(dayKey(d)); }
+    return out;
+  }
+  function loadPastDay(k) {
+    if (pastDays.get(k) === "loading" || pastDays.get(k) === "done") return;
+    pastDays.set(k, "loading");
+    const day = ymd(new Date(k));
+    Promise.all(["ncaa", "wnba"].filter((lg) => state.games.some((g) => g.league === lg && g.away) || (lastNight || []).some((g) => g.league === lg)).map((lg) =>
+      getJSON(`${ESPN}/${LEAGUES[lg].espn}/scoreboard?dates=${day}&limit=300${lg === "ncaa" ? "&groups=50" : ""}`)
+        .then((j) => (j.events || []).map((e) => parseEspnEvent(e, lg)).filter(Boolean)))).then((lists) => {
+      const have = new Set(pastGames.map((g) => g.id));
+      pastGames = pastGames.concat(lists.flat().filter((g) => g.state === "post" && g.away && !have.has(g.id)));
+      pastDays.set(k, "done");
+    }).catch(() => pastDays.set(k, "error")).finally(() => {
+      if (state.view !== "home" || state.q) return;
+      const have = new Set(schedGames.map((g) => g.id));
+      schedGames = schedGames.concat(pastGames.filter((g) => !have.has(g.id) && passesFilters(g)));
+      refreshSchedule();
+    });
+  }
+  // The day strip keeps its scroll position across refreshes; the first time it lines Today up
+  // at the left with a sliver of Yesterday showing, so there's a hint that results sit to the left.
+  let stripScroll = null;
+  function alignStrip() {
+    const s = $("#schedule .sched-days");
+    if (!s) return;
+    if (stripScroll == null) {
+      const today = s.querySelector(`[data-sched-day="${dayKey(new Date())}"]`) || s.querySelector('[aria-pressed="true"]');
+      const prev = s.parentElement.querySelector(".sd-prev"); if (prev) prev.hidden = false;
+      const room = prev ? prev.offsetWidth + 10 : 56;
+      stripScroll = today ? Math.max(0, today.offsetLeft - s.offsetLeft - room) : 0;
+    }
+    s.scrollLeft = stripScroll;
+    stripArrows(s);
+  }
+  function stripArrows(s) {
+    const w = s.closest(".sd-wrap");
+    if (!w) return;
+    w.querySelector(".sd-prev").hidden = s.scrollLeft < 8;
+    w.querySelector(".sd-next").hidden = s.scrollLeft + s.clientWidth > s.scrollWidth - 8;
+  }
+  document.addEventListener("scroll", (e) => { if (e.target.classList?.contains("sched-days")) { stripScroll = e.target.scrollLeft; stripArrows(e.target); } }, true);
+
   // What makes a result worth a spot: your team, an upset, a close finish, or a ranked team.
   function lastNightTag(g) {
     const a = g.away, h = g.home;
@@ -1251,8 +1305,10 @@
     gameById.set(g.id, g);
     const lg = LEAGUES[g.league];
     const showScore = g.state !== "pre";
-    const team = (t, other) => `<span class="srow-team${g.state === "post" && other.winner ? " lost" : ""}">${logoHTML(t)}<span class="srow-name">${t.rank ? `<span class="rk">${t.rank}</span>` : ""}${esc(t.short || t.name)}</span>${showScore && t.score !== "" ? `<span class="sc">${esc(t.score)}</span>` : ""}</span>`;
-    const time = g.state === "in" ? `<span class="live-badge">LIVE</span>` : g.state === "post" ? "Final" : esc(clock(g));
+    const won = (t) => g.state === "post" && t.winner;
+    const team = (t, other) => `<span class="srow-team${g.state === "post" && other.winner ? " lost" : ""}${won(t) ? " won" : ""}">${logoHTML(t)}<span class="srow-name">${t.rank ? `<span class="rk">${t.rank}</span>` : ""}${esc(t.short || t.name)}</span>${showScore && t.score !== "" ? `<span class="sc">${esc(t.score)}${won(t) ? '<span class="sr-only">, winner</span>' : ""}</span>` : ""}</span>`;
+    const ot = g.state === "post" && /(\d?OT)/i.exec(g.statusText || "");
+    const time = g.state === "in" ? `<span class="live-badge">LIVE</span>` : g.state === "post" ? (ot ? `Final/${esc(ot[1].toUpperCase())}` : "Final") : esc(clock(g));
     const sub = g.state === "in" ? esc(g.statusText) : esc(lg.short);
     const mine = [g.away, g.home].some((t) => t?.id && state.favs.has(`${g.league}:${t.id}`));
     return `<button type="button" class="srow${g.state === "post" ? " is-final" : ""}${mine ? " is-mine" : ""}" data-game="${esc(g.id)}">
@@ -1672,12 +1728,14 @@
       if (!byDay.has(k)) byDay.set(k, []);
       byDay.get(k).push(g);
     }
-    const days = [...byDay.keys()].sort((a, b) => a - b);
+    const pastK = pastKeys().filter((k) => pastDays.get(k) !== "done" || byDay.has(k));
+    const days = [...new Set([...byDay.keys(), ...pastK])].sort((a, b) => a - b);
+    const todayK = dayKey(new Date());
     const picked = new Set(schedTeams);
     const lead = new Set([...schedTeams, ...state.favs]); // whose games go first on each day
     if (schedDay === TEAM_TAB && !picked.size) schedDay = null;
-    if (schedDay !== TEAM_TAB && !byDay.has(schedDay)) { schedDay = days.find((d) => d >= dayKey(new Date())) ?? days[0]; schedAll = false; }
-    if (!days.length && schedDay !== TEAM_TAB) {
+    if (schedDay !== TEAM_TAB && !byDay.has(schedDay) && !pastK.includes(schedDay)) { schedDay = days.find((d) => d >= todayK) ?? days[0]; schedAll = false; }
+    if (!byDay.size && schedDay !== TEAM_TAB) {
       return `<div class="notice sched-empty">No ${esc(confLabel(schedConf))} games in the next ${DAYS_AHEAD} days${state.price !== "all" ? " with these filters" : ""}. <button type="button" class="inline-link" data-sched-conf-clear>Show all conferences</button></div>`;
     }
 
@@ -1689,12 +1747,16 @@
       ? `<button type="button" class="sched-day sched-day-team" data-sched-day="${TEAM_TAB}" aria-pressed="${schedDay === TEAM_TAB}"><b>${esc(teamLabel)}</b><span>All games · ${teamGames.length}</span></button>` : "";
     tabs += days.map((k) => {
       const d = new Date(k);
+      if (!byDay.has(k)) {
+        const name = d.toLocaleDateString(undefined, { weekday: "short" }), date = d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+        return `<button type="button" class="sched-day is-past" data-sched-day="${k}" aria-pressed="${k === schedDay}" aria-label="${esc(`${dayLabel(d, "long")} results`)}"><b>${esc(name)}</b><span>${esc(date)} · Results</span></button>`;
+      }
       const label = dayLabel(d);
       const name = label === "Today" || label === "Tomorrow" || label === "Yesterday" ? label : d.toLocaleDateString(undefined, { weekday: "short" });
       const date = d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
       const dot = byDay.get(k).some((g) => playsIn(g, lead));
       const favsHere = [...state.favs].filter((f) => byDay.get(k).some((g) => playsIn(g, new Set([f])))).join(" ");
-      return `<button type="button" class="sched-day${dot ? " has-dot" : ""}" data-sched-day="${k}"${favsHere ? ` data-teams="${esc(favsHere)}"` : ""} aria-pressed="${k === schedDay}"${dot ? ` aria-label="${esc(`${label}, ${date}, ${byDay.get(k).length} games, includes your teams`)}"` : ""}><b>${esc(name)}</b><span>${esc(date)} · ${byDay.get(k).length}</span></button>`;
+      return `<button type="button" class="sched-day${dot ? " has-dot" : ""}${k < todayK ? " is-past" : ""}" data-sched-day="${k}"${favsHere ? ` data-teams="${esc(favsHere)}"` : ""} aria-pressed="${k === schedDay}"${dot ? ` aria-label="${esc(`${label}, ${date}, ${byDay.get(k).length} games, includes your teams`)}"` : ""}><b>${esc(name)}</b><span>${esc(date)} · ${byDay.get(k).length}</span></button>`;
     }).join("");
 
     // Chips for the picked teams, each removable.
@@ -1716,6 +1778,15 @@
       for (const g of teamGames) { const k = dayKey(g.date); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(g); }
       const list = [...groups].map(([k, gs]) => `<h3 class="sched-dayhead">${esc(dayLabel(new Date(k), "long"))}</h3>${gs.map(schedRowHTML).join("")}`).join("");
       body = head + `<div class="sched-list">${list}</div>`;
+    } else if (!byDay.has(schedDay)) {
+      const st = pastDays.get(schedDay);
+      if (!st) loadPastDay(schedDay);
+      const label = dayLabel(new Date(schedDay), "long");
+      body = st === "error"
+        ? `<div class="notice sched-empty">Couldn't load the results for ${esc(label)}. <button type="button" class="inline-link" data-past-retry="${schedDay}">Try again</button></div>`
+        : st === "done"
+          ? `<div class="notice sched-empty">No ${schedConf ? `${esc(confLabel(schedConf))} ` : ""}games were played on ${esc(label)}${state.price !== "all" ? " with these filters" : ""}.</div>`
+          : `<div class="sched-list" aria-busy="true" aria-label="Loading results">${'<div class="srow-skel"><i></i><i></i><i></i></div>'.repeat(4)}</div>`;
     } else {
       const all = byDay.get(schedDay).sort(byPhase);
       const mine = all.filter((g) => playsIn(g, lead));
@@ -1729,7 +1800,7 @@
         ? `<button type="button" class="btn btn-ghost sched-more" data-sched-all>Show all ${all.length} games ${(() => { const d = dayLabel(new Date(schedDay), "long"); return d === "Today" || d === "Tomorrow" || d === "Yesterday" ? d.toLowerCase() : `on ${esc(d)}`; })()}</button>` : "";
       body = `<div class="sched-list">${list}</div>${more}`;
     }
-    return `${chips}<div class="sched-days" role="group" aria-label="Choose a day">${tabs}</div>${body}`;
+    return `${chips}<div class="sd-wrap"><button type="button" class="sd-arrow sd-prev" data-sd-scroll="-1" aria-label="Show earlier days and results" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Results</button><div class="sched-days" role="group" aria-label="Choose a day">${tabs}</div><button type="button" class="sd-arrow sd-next" data-sd-scroll="1" aria-label="Show later days" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>${body}`;
   }
 
   /** "Is my team on today, and where?" answered in one line, with a button to the game. */
@@ -1764,6 +1835,7 @@
     const el = $("#schedBody");
     if (!el) return render();
     el.innerHTML = schedBodyHTML();
+    alignStrip();
     refreshTeamsRow();
     if (focusSel) $(focusSel)?.focus({ preventScroll: true });
   }
@@ -1935,7 +2007,7 @@
   // WNBA: every team's 2027 schedule from ESPN (15 small requests, only on the WNBA page), cached 12 hours.
   // Games inside the 10-day window use the live scoreboard copy (scores, channels).
   const WNBA_TEAM_IDS = [20, 19, 3, 129689, 4, 5, 17, 6, 8, 9, 11, 132052, 14, 131935, 16];
-  const WS_KEY = "wnbaSeason27v1";
+  const WS_KEY = "wnbaSeason27v2";
   let wnbaSeason = null; // { at, events: [trimmed ESPN events] }
   try { wnbaSeason = JSON.parse(localStorage.getItem(WS_KEY) || "null"); } catch {}
   let wnbaSeasonLoading = false, wnbaParsed = null;
@@ -1949,10 +2021,10 @@
         const c = e.competitions?.[0];
         if (!c || !e.id) continue;
         byId.set(e.id, { id: e.id, date: e.date, competitions: [{
-          competitors: (c.competitors || []).map((x) => ({ homeAway: x.homeAway, team: { id: x.team?.id, abbreviation: x.team?.abbreviation, displayName: x.team?.displayName, shortDisplayName: x.team?.shortDisplayName, logo: x.team?.logos?.[0]?.href || "" } })),
+          competitors: (c.competitors || []).map((x) => ({ homeAway: x.homeAway, score: x.score, winner: x.winner, team: { id: x.team?.id, abbreviation: x.team?.abbreviation, displayName: x.team?.displayName, shortDisplayName: x.team?.shortDisplayName, logo: x.team?.logos?.[0]?.href || "" } })),
           broadcasts: (c.broadcasts || []).map((b) => ({ names: b.names, media: b.media ? { shortName: b.media.shortName } : undefined })),
           venue: c.venue ? { fullName: c.venue.fullName, address: c.venue.address } : undefined,
-          neutralSite: c.neutralSite, timeValid: c.timeValid, status: { type: { state: c.status?.type?.state } },
+          neutralSite: c.neutralSite, timeValid: c.timeValid, status: { type: { state: c.status?.type?.state, shortDetail: c.status?.type?.shortDetail } },
         }] });
       }
       if (!byId.size) { if (!wnbaSeason) { wnbaSeason = { at: Date.now() - 11 * 3600e3, events: [] }; rerenderSeason(); } return; }
@@ -1971,10 +2043,9 @@
       if (!wnbaParsed) wnbaParsed = wnbaSeason.events.map((e) => parseEspnEvent(e, "wnba")).filter(Boolean);
       const live = new Map(state.games.filter((g) => g.league === "wnba").map((g) => [g.id, g]));
       all = wnbaParsed.map((g) => live.get(g.id) || g);
-    } else all = unrivaledGames();
+    } else all = unrivaledGames().map((g) => (g.date.getTime() < Date.now() - 3 * 3600e3 ? { ...g, state: "post" } : g));
     all.sort((a, b) => a.date - b.date);
-    const cut = Date.now() - 3 * 3600e3;
-    return { list: all.filter((g) => g.date.getTime() >= cut && g.state !== "post"), opening: all[0]?.date };
+    return { list: all, opening: all[0]?.date };
   }
   let season = { lg: "", month: "", team: "" };
   const ssKey = (t) => (t ? t.abbr || t.short || t.name : "");
@@ -1995,13 +2066,25 @@
     const list = season.team ? all.filter((g) => g.away && (ssKey(g.away) === season.team || ssKey(g.home) === season.team)) : all;
     const months = [];
     for (const g of list) { const k = ssMonth(g.date); let m = months.find((x) => x.k === k); if (!m) months.push(m = { k, d: g.date, n: 0 }); m.n++; }
-    if (!months.some((m) => m.k === season.month)) season.month = months[0].k;
+    if (!months.some((m) => m.k === season.month)) { const nx = list.find((g) => g.state !== "post"); season.month = nx ? ssMonth(nx.date) : months[months.length - 1].k; }
     const mName = (d, o) => d.toLocaleDateString(undefined, { month: o });
     const dShort = (d) => d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
     const openKey = data.opening && dayKey(data.opening);
     const sep = (g) => (g.neutral || lg === "unrivaled" ? "vs." : "at");
     const side = (t) => `<span class="ss-side">${logoHTML(t, { size: 28 })}<span class="ss-full">${esc(t.short || t.name)}</span><span class="ss-ab">${esc(t.abbr || t.short || t.name)}</span></span>`;
+    const finalLink = "https://www.unrivaled.basketball/schedule";
     const row = (g) => {
+      if (g.state === "post") {
+        const scored = g.away && g.away.score !== "" && g.away.score != null && g.home.score !== "" && g.home.score != null;
+        const ot = /(\d?OT)/i.exec(g.statusText || "");
+        const fin = ot ? `Final/${esc(ot[1].toUpperCase())}` : "Final";
+        const name = g.away ? `${g.away.short} ${sep(g)} ${g.home.short}` : g.title;
+        const team = (t) => `<span class="ss-side${scored && !t.winner ? " lost" : ""}${scored && t.winner ? " won" : ""}">${logoHTML(t, { size: 28 })}<span class="ss-full">${esc(t.short || t.name)}</span><span class="ss-ab">${esc(t.abbr || t.short || t.name)}</span>${scored ? `<b class="ss-sc">${esc(t.score)}</b>` : ""}</span>`;
+        const match = g.away ? `${team(g.away)}<span class="vs">${sep(g)}</span>${team(g.home)}` : `<span class="ss-full ss-title-only">${esc(g.title)}</span>`;
+        const label = `${name}, final${scored ? `, ${g.away.short} ${g.away.score}, ${g.home.short} ${g.home.score}` : ""}`;
+        if (!scored && lg === "unrivaled") return `<a class="ss-row is-final no-tv" href="${finalLink}" target="_blank" rel="noopener" aria-label="${esc(label)}, see the result on unrivaled.basketball (opens a new tab)"><span class="ss-time">${fin}</span><span class="ss-mid"><span class="ss-match">${match}</span><span class="ss-ev">Result on unrivaled.basketball ↗</span></span></a>`;
+        return `<button type="button" class="ss-row is-final no-tv" data-game="${esc(g.id)}" aria-label="${esc(label)}"><span class="ss-time">${fin}</span><span class="ss-mid"><span class="ss-match">${match}</span></span></button>`;
+      }
       const tv = lg === "unrivaled" ? "" : g.platforms[0] ? `<span class="ss-tv">${esc(g.platforms[0].name)}</span>` : `<span class="ss-tv tba">TV TBA</span>`;
       const time = g.state === "in" ? `<span class="live-badge">LIVE</span>` : g.timeValid === false ? "TBD" : esc(g.date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }));
       const name = g.away ? `${g.away.short} ${sep(g)} ${g.home.short}` : g.title;
@@ -3121,6 +3204,8 @@
     if (ev.target.closest("[data-theme-toggle]")) return void setTheme(isLight() ? "dark" : "light");
     if (ev.target.closest("[data-chips-more]")) { chipsOpen = !chipsOpen; renderChips(); if (chipsOpen) $("#chipPanel .chip")?.focus(); return; }
     if (ev.target.closest("[data-chips-close]")) return void closeChips();
+    { const sa = ev.target.closest("[data-sd-scroll]"); if (sa) { const s = sa.parentElement.querySelector(".sched-days"); s.scrollBy({ left: Number(sa.dataset.sdScroll) * s.clientWidth * 0.8, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); return; } }
+    { const pr = ev.target.closest("[data-past-retry]"); if (pr) { pastDays.delete(Number(pr.dataset.pastRetry)); refreshSchedule(); return; } }
     { const sm = ev.target.closest("[data-ss-month]"); if (sm) {
       if (season.team) { const h = document.getElementById(`ss-${sm.dataset.ssMonth}`); if (h) h.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); return; }
       season.month = sm.dataset.ssMonth; render(); if (sm.hasAttribute("data-ss-scroll")) scrollToSeason(); return; } }
@@ -3212,7 +3297,7 @@
     if (t.dataset.game) { ev.preventDefault(); return void openGame(t.dataset.game, { back: t.closest("#modal") ? modalKind : null }); }
     if (t.dataset.team) { ev.preventDefault(); return void openTeam(t.dataset.team); }
     if (t.dataset.league || t.dataset.price) {
-      if (t.dataset.league) { state.league = t.dataset.league; if (location.hash.startsWith("#season")) history.replaceState(history.state, "", location.pathname + location.search); }
+      if (t.dataset.league) { state.league = t.dataset.league; stripScroll = null; if (location.hash.startsWith("#season")) history.replaceState(history.state, "", location.pathname + location.search); }
       if (t.dataset.price) state.price = t.dataset.price;
       if (t.tagName === "A") { // footer links: go to the games view, then scroll up
         ev.preventDefault();

@@ -2356,3 +2356,26 @@ button.w27v-row:hover { border-color: color-mix(in srgb, #f97316 55%, transparen
 }
 .ss-row.no-tv { grid-template-columns: 84px minmax(0, 1fr); }
 @media (max-width: 640px) { .ss-row.no-tv { grid-template-columns: 64px minmax(0, 1fr); } }
+
+/* ---------- Schedule: earlier results ---------- */
+.sd-wrap { position: relative; }
+.sd-arrow { position: absolute; top: 2px; bottom: 14px; z-index: 3; display: inline-flex; align-items: center; gap: 4px; min-width: 44px; padding: 0 12px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: 600 13px var(--font-body); cursor: pointer; box-shadow: 0 0 16px 8px var(--bg); }
+.sd-arrow svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sd-arrow[hidden] { display: none; }
+.sd-prev { left: var(--edge, 16px); }
+.sd-next { right: var(--edge, 16px); justify-content: center; padding: 0; }
+.sched-day.is-past:not([aria-pressed="true"]) { background: var(--surface-2, transparent); border-style: dashed; }
+.sched-day.is-past:not([aria-pressed="true"]) b { color: var(--muted); }
+.srow.is-final .srow-team .sc { position: relative; padding-right: 14px; }
+.srow-team.won .sc::after { content: ""; position: absolute; right: 0; top: 50%; transform: translateY(-50%); border: 5px solid transparent; border-right: 6px solid var(--accent); border-left: 0; }
+.srow-team .sc { min-width: 2.5ch; text-align: right; }
+.srow-skel { display: grid; grid-template-columns: 72px 1fr 80px; gap: 16px; align-items: center; min-height: 92px; padding: 16px var(--edge, 16px); border-bottom: 1px solid var(--line); }
+.srow-skel i { display: block; height: 14px; background: var(--line); animation: skel 1.2s ease-in-out infinite alternate; }
+.srow-skel i:nth-child(2) { height: 40px; }
+@keyframes skel { from { opacity: .45; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .srow-skel i { animation: none; } }
+.ss-row.is-final { text-decoration: none; }
+.ss-row.is-final .ss-time { color: var(--muted); font-weight: 600; }
+.ss-sc { margin-left: 4px; font-variant-numeric: tabular-nums; }
+.ss-side.lost { color: var(--muted); font-weight: 500; }
+.ss-side.won .ss-sc::after { content: ""; display: inline-block; margin-left: 4px; border: 4px solid transparent; border-right: 5px solid var(--accent); border-left: 0; vertical-align: 1px; }
