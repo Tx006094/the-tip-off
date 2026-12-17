@@ -379,8 +379,11 @@
 
   // Banner for 10 days after we first saw the schedule, until closed.
   function wnba27BannerHTML() {
-    if (!wnba27?.found || Date.now() - (wnba27.seen || wnba27.at) > 10 * 86400000) return "";
-    try { if (localStorage.getItem("wnba27Closed")) return ""; } catch {}
+    try { localStorage.removeItem("wnba27Closed"); } catch {}
+    // Shows on every page load until opening night; the × hides it for this visit only.
+    if (!wnba27?.found || wnba27BannerHTML.closed) return "";
+    const open = wnba27Card();
+    if (open && Date.now() > open.date.getTime()) return "";
     if (state.league !== "all" && state.league !== "wnba") return "";
     const card = wnba27Card();
     if (card) gameById.set(card.id, card);
@@ -2891,7 +2894,7 @@
   document.addEventListener("click", (ev) => {
     if (ev.target.closest("[data-theme-toggle]")) return void setTheme(isLight() ? "dark" : "light");
     if (ev.target.closest("[data-w27-videos]")) return void openW27Videos();
-    if (ev.target.closest("[data-w27-close]")) { try { localStorage.setItem("wnba27Closed", "1"); } catch {} ev.target.closest(".w27")?.remove(); return; }
+    if (ev.target.closest("[data-w27-close]")) { wnba27BannerHTML.closed = true; ev.target.closest(".w27")?.remove(); return; }
     const t = ev.target.closest("[data-game],[data-team],[data-league],[data-price],[data-platform],[data-close],[data-scroll],[data-fav],[data-follow],[data-share],[data-retry],[data-anchor],[data-open-free],[data-open-row],[data-free-league],[data-region],[data-open-big],[data-open-services],[data-ics],[data-ics-team],[data-svc-clear],[data-sched-day],[data-sched-all],[data-sched-pick],[data-sched-remove],[data-sched-clear],[data-sched-conf-clear]");
     if (!t) return;
     if (t.dataset.openServices !== undefined) { ev.preventDefault(); return void openServices(); }
