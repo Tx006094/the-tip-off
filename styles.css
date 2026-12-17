@@ -2221,3 +2221,6 @@ button.w27v-row:hover { border-color: color-mix(in srgb, #f97316 55%, transparen
   .cp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .cp-grid .chip { display: flex !important; width: 100%; min-height: 44px; justify-content: flex-start; margin: 0; white-space: nowrap; }
 }
+
+.picker-tz { margin-top: 8px !important; font-size: 14px; }
+.picker-dek:has(+ .picker-tz) { margin-bottom: 0 !important; }

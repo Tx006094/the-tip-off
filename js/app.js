@@ -1900,7 +1900,7 @@
         <div class="platform-row hero-platforms"${w27 ? " hidden" : ""}><span class="pill hero-verdict ${verdictCls}">${esc(heroChip)}</span></div>
         <div class="hero-actions">
           <button type="button" class="btn btn-primary" data-game="${esc(g.id)}">${ICON.play}Where to watch</button>
-          ${bigGames().length > 1 ? `<button type="button" class="btn btn-ghost hero-more" data-open-big>More big games <span class="hero-more-n">${bigGames().length}</span> <span aria-hidden="true">→</span></button>` : ""}
+          ${bigGames().length > 1 ? `<button type="button" class="btn btn-ghost hero-more" data-open-big>Must-Watch Games <span class="hero-more-n">${bigGames().length}</span> <span aria-hidden="true">→</span></button>` : ""}
         </div>
       </div>
     </article>`;
@@ -2438,10 +2438,11 @@
     const days = [...byDay].map(([k, list]) => `<h3>${esc(dayLabel(new Date(k), "long"))} <span class="picker-count">${plural(list.length, "game")}</span></h3>
         <div class="sched">${list.map((g) => schedItemHTML(g, { tag: true })).join("")}</div>`).join("");
     return `<div class="m-hero picker-hero big-hero">
-        <h2 class="m-title" id="modalTitle" style="text-align:left">${plural(games.length, "big game")}</h2>
-        <p class="picker-dek">Top 25 matchups (both teams ranked), showcase events and ranked teams on national TV over the next ${DAYS_AHEAD} days, so you can catch the best teams and star players. Biggest matchups are listed first each day. Times in ${esc(tzName())}.</p>
+        <h2 class="m-title" id="modalTitle" style="text-align:left">${plural(games.length, "must-watch game")}</h2>
+        <p class="picker-dek">Your guide to the biggest games over the next 10 days, featuring Top 25 showdowns, marquee events, and nationally televised games featuring ranked teams. Catch the best teams and biggest stars, with each day's premier matchups listed first.</p>
+        <p class="picker-dek picker-tz">Times in ${esc(tzName())}.</p>
       </div>
-      <div class="m-body picker-body">${games.length ? days : `<div class="notice" style="margin:0">No big games in the next ${DAYS_AHEAD} days right now. Check back soon.</div>`}
+      <div class="m-body picker-body">${games.length ? days : `<div class="notice" style="margin:0">No must-watch games in the next ${DAYS_AHEAD} days right now. Check back soon.</div>`}
         <p class="m-small">Rankings are the AP Top 25 for college. More games with a ranked team are in the Ranked Teams in Action row on the home page. Tap a game to see every way to watch it.</p>
       </div>`;
   }
@@ -2486,7 +2487,7 @@
     if (state.loading) { state.pendingOpen = { type: "big" }; return true; }
     const sheet = $(".modal-sheet"), y = keepScroll ? sheet.scrollTop : 0;
     brandModalLeague = null;
-    openModal(bigPickerHTML(), "Big Women's Basketball Games This Week");
+    openModal(bigPickerHTML(), "Must-Watch Women's Basketball Games");
     if (!keepScroll) fx("sequence", $$("#modalBody .sched-item"));
     modalKind = "big";
     if (keepScroll) sheet.scrollTop = y;
@@ -2536,7 +2537,7 @@
       </div>
       <div class="m-body">
         ${back === "free" ? `<button type="button" class="btn btn-ghost picker-back" data-open-free>${ICON.left}All free games</button>` : ""}
-        ${back === "big" ? `<button type="button" class="btn btn-ghost picker-back" data-open-big>${ICON.left}All big games</button>` : ""}
+        ${back === "big" ? `<button type="button" class="btn btn-ghost picker-back" data-open-big>${ICON.left}All must-watch games</button>` : ""}
         ${back === "row" && rowLists.has(openRowKey) ? `<button type="button" class="btn btn-ghost picker-back" data-open-row="${esc(openRowKey)}">${ICON.left}All ${esc(rowLists.get(openRowKey).title)}</button>` : ""}
         ${g.id === "wnba-2027-open" ? `<div class="w27-cards">${wnba27Games().sort((a, b) => a.date - b.date).map(cardHTML).join("")}</div>` : watchListHTML(g.platforms, g.expected, g.regionNote)}
         ${g.expected ? `<p class="m-small">These are the channels expected under the league's TV deal. Exact channels for each game are confirmed closer to the date.</p>` : ""}
