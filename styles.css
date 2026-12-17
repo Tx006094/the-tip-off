@@ -1814,3 +1814,9 @@ a.w27v-row:hover { border-color: color-mix(in srgb, #f97316 55%, transparent); }
 .w27v-name small { color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .w27v-go { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #fb923c; }
 .w27v-go svg { width: 14px; height: 14px; }
+
+/* Opening-night window: the games as schedule-style logo cards */
+.w27-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.w27-cards .card { width: auto; min-width: 0; }
+.w27-cards .card-art { aspect-ratio: auto; height: 120px; }
+@media (max-width: 640px) { .w27-cards { grid-template-columns: 1fr; } }

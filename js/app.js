@@ -2476,7 +2476,7 @@
       };
       top = `<h2 class="sr-only" id="modalTitle">${esc(matchupLabel(g))}</h2><div class="m-matchup">${side(g.away)}<div class="m-vs" aria-hidden="true">${g.neutral ? "VS" : "@"}</div>${side(g.home)}</div>`;
     } else {
-      top = `<h2 class="m-title" id="modalTitle">${esc(g.title)}</h2><div class="m-when">${esc(g.subtitle || "")}</div>`;
+      top = `<h2 class="m-title" id="modalTitle">${esc(g.title)}</h2>${g.id === "wnba-2027-open" ? "" : `<div class="m-when">${esc(g.subtitle || "")}</div>`}`;
     }
     const when = g.state === "in" ? `<span class="pill live">Live</span> ${esc(g.statusText)}` : g.state === "post" ? esc(g.statusText || "Final") : esc(whenLabel(g, "long"));
     const place = [g.venue, g.city].filter(Boolean).join(" · ");
@@ -2490,7 +2490,7 @@
         ${back === "free" ? `<button type="button" class="btn btn-ghost picker-back" data-open-free>${ICON.left}All free games</button>` : ""}
         ${back === "big" ? `<button type="button" class="btn btn-ghost picker-back" data-open-big>${ICON.left}All big games</button>` : ""}
         ${back === "row" && rowLists.has(openRowKey) ? `<button type="button" class="btn btn-ghost picker-back" data-open-row="${esc(openRowKey)}">${ICON.left}All ${esc(rowLists.get(openRowKey).title)}</button>` : ""}
-        ${watchListHTML(g.platforms, g.expected, g.regionNote)}
+        ${g.id === "wnba-2027-open" ? `<div class="w27-cards">${wnba27Games().sort((a, b) => a.date - b.date).map(cardHTML).join("")}</div>` : watchListHTML(g.platforms, g.expected, g.regionNote)}
         ${g.expected ? `<p class="m-small">These are the channels expected under the league's TV deal. Exact channels for each game are confirmed closer to the date.</p>` : ""}
         <div class="m-foot">
           ${calMenuHTML(g)}
