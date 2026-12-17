@@ -346,23 +346,23 @@
     });
   }
   // Each team's own 2027 schedule-release video (team sites / YouTube), Dec 2026. "" = none found.
-  // Every team posted its 2027 schedule release video on Instagram. Handles taken from each team's official site.
+  // Each team's 2027 schedule release post on Instagram (Dec 14, 2026); the Mystics' also plays from YouTube.
   const W27_VIDEOS = [
-    ["Atlanta Dream", "@atlantadream", "https://www.instagram.com/atlantadream/reels/"],
-    ["Chicago Sky", "@chicagosky", "https://www.instagram.com/chicagosky/reels/"],
-    ["Dallas Wings", "@dallaswings", "https://www.instagram.com/dallaswings/reels/"],
-    ["Golden State Valkyries", "@valkyries", "https://www.instagram.com/valkyries/reels/"],
-    ["Houston Comets", "@houcomets", "https://www.instagram.com/houcomets/reels/"],
-    ["Indiana Fever", "@indianafever", "https://www.instagram.com/indianafever/reels/"],
-    ["Las Vegas Aces", "@lvaces", "https://www.instagram.com/lvaces/reels/"],
-    ["Los Angeles Sparks", "@la_sparks", "https://www.instagram.com/la_sparks/reels/"],
-    ["Minnesota Lynx", "@minnesotalynx", "https://www.instagram.com/minnesotalynx/reels/"],
-    ["New York Liberty", "@nyliberty", "https://www.instagram.com/nyliberty/reels/"],
-    ["Phoenix Mercury", "@phoenixmercury", "https://www.instagram.com/phoenixmercury/reels/"],
-    ["Portland Fire", "@portlandfirewnba", "https://www.instagram.com/portlandfirewnba/reels/"],
-    ["Seattle Storm", "@seattlestorm", "https://www.instagram.com/seattlestorm/reels/"],
-    ["Toronto Tempo", "@torontotempo", "https://www.instagram.com/torontotempo/reels/"],
-    ["Washington Mystics", "@washmystics", "https://www.instagram.com/washmystics/reels/"],
+    ["Atlanta Dream", "@atlantadream", "https://www.instagram.com/p/Dg8RrRjsrKB/"],
+    ["Chicago Sky", "@chicagosky", "https://www.instagram.com/p/Dg8R5wazrXt/"],
+    ["Dallas Wings", "@dallaswings", "https://www.instagram.com/p/Dg8SEcVArFK/"],
+    ["Golden State Valkyries", "@valkyries", "https://www.instagram.com/p/Dg8QPsGzt8i/"],
+    ["Houston Comets", "@houcomets", "https://www.instagram.com/p/Dg8Rv1SNdhB/"],
+    ["Indiana Fever", "@indianafever", "https://www.instagram.com/p/Dg8SoHCSa0K/"],
+    ["Las Vegas Aces", "@lvaces", "https://www.instagram.com/p/Dg8QiyXqbXF/"],
+    ["Los Angeles Sparks", "@la_sparks", "https://www.instagram.com/p/Dg8R-bzE08D/"],
+    ["Minnesota Lynx", "@minnesotalynx", "https://www.instagram.com/p/Dg8R8jCk12L/"],
+    ["New York Liberty", "@nyliberty", "https://www.instagram.com/p/Dg8QS0NJG7i/"],
+    ["Phoenix Mercury", "@phoenixmercury", "https://www.instagram.com/p/Dg8RnaKRA0F/"],
+    ["Portland Fire", "@portlandfirewnba", "https://www.instagram.com/p/Dg8R8ZcnguB/"],
+    ["Seattle Storm", "@seattlestorm", "https://www.instagram.com/p/Dg8RokfzCiY/"],
+    ["Toronto Tempo", "@torontotempo", "https://www.instagram.com/p/Dg8Q_ZTPdSz/"],
+    ["Washington Mystics", "@washmystics", "https://www.instagram.com/p/Dg8QpBogvhZ/", "q4a9qQmSgNw"],
   ];
   function openW27Videos() {
     const logoOf = (n) => state.teams.find((t) => t.league === "wnba" && t.name === n);
@@ -373,13 +373,29 @@
       const fallback = NEW[team] ? `<img src="https://cdn.wnba.com/logos/wnba/${NEW[team]}/primary/${isLight() ? "L" : "D"}/logo.svg" alt="" width="36" height="36">` : "";
       const inner = `<span class="w27v-logo">${tm ? logoHTML(tm, { size: 36 }) : fallback}</span>
         <span class="w27v-name"><strong>${esc(team)}</strong><small>${esc(label || (where === "Instagram" ? "On their Instagram" : "On the team's schedule page"))}</small></span>
-        ${where ? `<span class="w27v-go">${ICON.play}${esc(where)}</span>` : ""}`;
-      return url ? `<a class="w27v-row" href="${esc(url)}" target="_blank" rel="noopener">${inner}</a>` : `<div class="w27v-row is-none">${inner}</div>`;
+        ${where ? `<span class="w27v-go">${ICON.play}Watch</span>` : ""}`;
+      return `<button type="button" class="w27v-row" data-w27-play="${esc(team)}">${inner}</button>`;
     }).join("");
     openModal(`<div class="w27v"><h2 id="modalTitle" class="w27v-title">2027 schedule release videos</h2>
-      <p class="w27v-sub">Every team posted its schedule reveal on Instagram. Tap a team to open its reels.</p><div class="w27v-list">${rows}</div></div>`, "2027 schedule release videos");
+      <p class="w27v-sub">The first 50-game season tips off May 7. Tap a team to watch its schedule reveal.</p><div class="w27v-list">${rows}</div></div>`, "2027 schedule release videos");
   }
 
+  /** One team's release video, played inside the window (Instagram embed, or YouTube for the Mystics). */
+  function playW27Video(team) {
+    const v = W27_VIDEOS.find((x) => x[0] === team); if (!v) return;
+    const [, handle, url, yt] = v;
+    const player = yt
+      ? `<div class="w27v-yt"><iframe src="https://www.youtube-nocookie.com/embed/${esc(yt)}?autoplay=1" title="${esc(team)} 2027 schedule release" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`
+      : `<blockquote class="instagram-media" data-instgrm-permalink="${esc(url)}" data-instgrm-version="14" data-instgrm-captioned><a href="${esc(url)}" target="_blank" rel="noopener">Watch on Instagram</a></blockquote>`;
+    openModal(`<div class="w27v w27v-play"><button type="button" class="btn btn-ghost picker-back" data-w27-videos>${ICON.left}All teams</button>
+      <h2 id="modalTitle" class="w27v-title">${esc(team)}</h2><p class="w27v-sub">2027 schedule release · ${esc(handle)}</p>
+      <div class="w27v-player">${player}</div>
+      <a class="btn btn-ghost w27v-open" href="${esc(url)}" target="_blank" rel="noopener">Open on Instagram ${ICON.ext}</a></div>`, `${team} 2027 schedule release video`);
+    if (!yt) {
+      if (window.instgrm) window.instgrm.Embeds.process();
+      else if (!document.getElementById("igEmbed")) { const sc = document.createElement("script"); sc.id = "igEmbed"; sc.async = true; sc.src = "https://www.instagram.com/embed.js"; document.body.append(sc); }
+    }
+  }
   // Banner for 10 days after we first saw the schedule, until closed.
   function wnba27BannerHTML() {
     try { localStorage.removeItem("wnba27Closed"); } catch {}
@@ -2897,6 +2913,7 @@
   document.addEventListener("click", (ev) => {
     if (ev.target.closest("[data-theme-toggle]")) return void setTheme(isLight() ? "dark" : "light");
     if (ev.target.closest("[data-w27-videos]")) return void openW27Videos();
+    { const pv = ev.target.closest("[data-w27-play]"); if (pv) return void playW27Video(pv.dataset.w27Play); }
     if (ev.target.closest("[data-w27-close]")) { wnba27BannerHTML.closed = true; ev.target.closest(".w27")?.remove(); return; }
     const t = ev.target.closest("[data-game],[data-team],[data-league],[data-price],[data-platform],[data-close],[data-scroll],[data-fav],[data-follow],[data-share],[data-retry],[data-anchor],[data-open-free],[data-open-row],[data-free-league],[data-region],[data-open-big],[data-open-services],[data-ics],[data-ics-team],[data-svc-clear],[data-sched-day],[data-sched-all],[data-sched-pick],[data-sched-remove],[data-sched-clear],[data-sched-conf-clear]");
     if (!t) return;
