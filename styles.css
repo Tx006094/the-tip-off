@@ -2089,3 +2089,16 @@ body { font-family: var(--font-body); font-weight: 400; font-size: 16px; }
 .hero .eyebrow { gap: 6px; }
 .hero .eyebrow .hero-feat { margin: 0; }
 .hero .vs { text-transform: none; }
+
+/* Dropdown (UI/UX pass): white panel, bare logos, two-line team rows, clear selection */
+.sched-suggest { background: var(--surface); border-color: var(--line); box-shadow: var(--shadow, 0 18px 40px rgba(0,0,0,.55)); }
+:root[data-theme="light"] .sched-suggest { box-shadow: 0 2px 4px rgba(0,0,0,.06), 0 14px 32px rgba(0,0,0,.12); }
+.sug { grid-template-columns: 28px minmax(0, 1fr) auto; box-shadow: inset 3px 0 0 transparent; }
+.sug[aria-selected="true"], .sug:hover { background: var(--surface-2); box-shadow: inset 3px 0 0 var(--accent); }
+.sug img, .sug .mono { width: 28px; height: 28px; background: none; }
+.sug .mono { background: var(--mc, #52525b); }
+.sug-name { display: flex; flex-direction: column; white-space: normal; }
+.sug-name b { font-weight: 600; font-size: 15px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sug-name small { margin: 1px 0 0; color: var(--muted); font-size: 12px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sug-all { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 12px; }
+.sug-all .sug-name { display: block; white-space: normal; overflow-wrap: anywhere; }

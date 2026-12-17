@@ -560,6 +560,12 @@
     return name ? `<span class="${cls}">${ICON.trophy}${esc(name)}</span>` : "";
   };
 
+  /** Team row in a dropdown: short name bold, mascot + league small underneath. */
+  function sugNameHTML(t) {
+    const split = t.short && t.name.startsWith(t.short + " ");
+    const top = split ? t.short : t.name, mascot = split ? t.name.slice(t.short.length).trim() : "";
+    return `<span class="sug-name"><b>${esc(top)}</b><small>${[mascot, LEAGUES[t.league].short].filter(Boolean).map(esc).join(" · ")}</small></span>`;
+  }
   function cardHTML(g) {
     gameById.set(g.id, g);
     const lg = LEAGUES[g.league];
@@ -841,7 +847,7 @@
       .slice(0, 6).map((x) => x.tm) : [];
     box.innerHTML = list.length
       ? list.map((tm, i) => `<li role="option" id="mts-${i}" class="sug" data-team="${esc(tm.key)}" aria-selected="${i === 0}" aria-label="${esc(tm.name)}: schedule">
-          ${logoHTML(tm, { size: 32, eager: true })}<span class="sug-name">${esc(tm.name)}<small>${esc(LEAGUES[tm.league].short)}</small></span>
+          ${logoHTML(tm, { size: 32, eager: true })}${sugNameHTML(tm)}
           <span class="sug-n">Schedule</span></li>`).join("")
       : q ? `<li class="sug-empty" role="presentation">No team matches “${esc(q)}”</li>` : "";
     box.hidden = !q;
@@ -1754,7 +1760,7 @@
     if (sugIndex >= list.length) sugIndex = list.length - 1;
     box.innerHTML = list.length
       ? list.map(({ t, n, picked }, i) => `<li role="option" id="sug-${i}" class="sug" data-sched-pick="${esc(t.key)}" aria-selected="${i === sugIndex}">
-          ${logoHTML(t)}<span class="sug-name">${esc(t.name)}<small>${esc(LEAGUES[t.league].short)}</small></span>
+          ${logoHTML(t)}${sugNameHTML(t)}
           <span class="sug-n">${picked ? "Added" : n ? plural(n, "game") : "No games"}</span></li>`).join("")
       : schedQuery.trim() ? `<li class="sug-empty" role="presentation">No team matches “${esc(schedQuery.trim())}”</li>` : "";
     const open = !!schedQuery.trim();
@@ -2473,7 +2479,7 @@
       // Each team: logo + name open its schedule; a small Follow button sits under the name.
       const side = (t) => {
         const key = t.id ? `${g.league}:${t.id}` : "";
-        const short = t.short || t.name, mascot = t.short && t.name.startsWith(t.short) && t.name !== t.short ? t.name.slice(t.short.length).trim() : "";
+        const short = t.short || t.name, mascot = t.short && t.name.startsWith(t.short + " ") ? t.name.slice(t.short.length).trim() : "";
         const face = `${logoHTML(t)}<div class="nm">${t.rank ? `<span class="rk">${t.rank}</span>` : ""}${esc(short)}</div>${mascot ? `<div class="m-mascot">${esc(mascot)}</div>` : ""}`;
         return `<div class="m-team">${key ? `<button type="button" class="m-team-link" data-team="${esc(key)}" aria-label="${esc(t.name)} schedule" title="See the ${esc(t.short || t.name)} schedule">${face}</button>` : face}${g.state !== "pre" && t.score !== "" ? `<div class="sc">${esc(t.score)}</div>` : ""}${key && teamByKey.has(key) ? favButton(key, t.short || t.name, true) : ""}</div>`;
       };
@@ -2529,7 +2535,7 @@
     const t = teamByKey.get(key) || state.teams.find((x) => x.key === key);
     if (!t) return false;
     const lg = LEAGUES[t.league];
-    const split = t.short && t.name.startsWith(t.short) && t.name !== t.short;
+    const split = t.short && t.name.startsWith(t.short + " ");
     const short = split ? t.short : t.name; // WNBA short names are nicknames ("Aces"), so show the full name
     const mascot = split ? t.name.slice(t.short.length).trim() : "";
     const head = `<div class="tsb" style="--tc:${hex(t.color)}">
@@ -3048,7 +3054,7 @@
     const all = list.length; // index of the "search everything" option
     if (headIndex > all) headIndex = all;
     box.innerHTML = q ? list.map(({ t: team, n }, i) => `<li role="option" id="hs-${i}" class="sug" data-head-pick="${esc(team.key)}" aria-selected="${i === headIndex}">
-        ${logoHTML(team)}<span class="sug-name">${esc(team.name)}<small>${esc(LEAGUES[team.league].short)}</small></span>
+        ${logoHTML(team)}${sugNameHTML(team)}
         <span class="sug-n">${n ? plural(n, "game") : "No games"}</span></li>`).join("")
       + `<li role="option" id="hs-${all}" class="sug sug-all" data-head-search aria-selected="${headIndex === all}">${SEARCH_ICON}<span class="sug-name">Search everything for “${esc(q)}”</span><span class="sug-n">Games &amp; services</span></li>` : "";
     box.hidden = !q;
