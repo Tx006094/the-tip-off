@@ -348,14 +348,14 @@
   // Each team's own 2027 schedule-release video (team sites / YouTube), Dec 2026. "" = none found.
   // Each team's 2027 schedule release post on Instagram (Dec 14, 2026); the Mystics' also plays from YouTube.
   const W27_VIDEOS = [
-    ["Atlanta Dream", "@atlantadream", "https://www.instagram.com/p/Dg8RrRjsrKB/"],
+    ["Atlanta Dream", "@atlantadream", "https://www.instagram.com/p/Dg8RrRjsrKB/", "GhyUiSvhOIg"],
     ["Chicago Sky", "@chicagosky", "https://www.instagram.com/p/Dg8R5wazrXt/"],
     ["Dallas Wings", "@dallaswings", "https://www.instagram.com/p/Dg8SEcVArFK/"],
     ["Golden State Valkyries", "@valkyries", "https://www.instagram.com/p/Dg8QPsGzt8i/"],
     ["Houston Comets", "@houcomets", "https://www.instagram.com/p/Dg8Rv1SNdhB/"],
     ["Indiana Fever", "@indianafever", "https://www.instagram.com/p/Dg8SoHCSa0K/"],
     ["Las Vegas Aces", "@lvaces", "https://www.instagram.com/p/Dg8QiyXqbXF/"],
-    ["Los Angeles Sparks", "@la_sparks", "https://www.instagram.com/p/Dg8R-bzE08D/"],
+    ["Los Angeles Sparks", "@la_sparks", "https://www.instagram.com/p/Dg8R-bzE08D/", "i0N6wRgkj_c"],
     ["Minnesota Lynx", "@minnesotalynx", "https://www.instagram.com/p/Dg8R8jCk12L/"],
     ["New York Liberty", "@nyliberty", "https://www.instagram.com/p/Dg8QS0NJG7i/"],
     ["Phoenix Mercury", "@phoenixmercury", "https://www.instagram.com/p/Dg8RnaKRA0F/"],
@@ -386,15 +386,11 @@
     const [, handle, url, yt] = v;
     const player = yt
       ? `<div class="w27v-yt"><iframe src="https://www.youtube-nocookie.com/embed/${esc(yt)}?autoplay=1" title="${esc(team)} 2027 schedule release" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`
-      : `<blockquote class="instagram-media" data-instgrm-permalink="${esc(url)}" data-instgrm-version="14" data-instgrm-captioned><a href="${esc(url)}" target="_blank" rel="noopener">Watch on Instagram</a></blockquote>`;
+      : `<div class="w27v-ig"><iframe src="${esc(url)}embed/" title="${esc(team)} 2027 schedule release" loading="lazy" scrolling="no" allowfullscreen></iframe></div>`;
     openModal(`<div class="w27v w27v-play"><button type="button" class="btn btn-ghost picker-back" data-w27-videos>${ICON.left}All teams</button>
-      <h2 id="modalTitle" class="w27v-title">${esc(team)}</h2><p class="w27v-sub">2027 schedule release · ${esc(handle)}</p>
+      <h2 id="modalTitle" class="w27v-title">${esc(team)}</h2><p class="w27v-sub">2027 schedule release · ${esc(handle)}${yt ? " · YouTube" : ""}</p>
       <div class="w27v-player">${player}</div>
       <a class="btn btn-ghost w27v-open" href="${esc(url)}" target="_blank" rel="noopener">Open on Instagram ${ICON.ext}</a></div>`, `${team} 2027 schedule release video`);
-    if (!yt) {
-      if (window.instgrm) window.instgrm.Embeds.process();
-      else if (!document.getElementById("igEmbed")) { const sc = document.createElement("script"); sc.id = "igEmbed"; sc.async = true; sc.src = "https://www.instagram.com/embed.js"; document.body.append(sc); }
-    }
   }
   // Banner for 10 days after we first saw the schedule, until closed.
   function wnba27BannerHTML() {

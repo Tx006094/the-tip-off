@@ -2126,3 +2126,15 @@ button.w27v-row:hover { border-color: color-mix(in srgb, #f97316 55%, transparen
 .w27v-player .instagram-media { min-width: 0 !important; width: 100% !important; margin: 0 !important; }
 .w27v-yt { position: relative; aspect-ratio: 16 / 9; background: #000; }
 .w27v-yt iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+/* Release video player: tidy header, one shape per source, no empty space */
+.w27v-play { padding-top: 4px; }
+.w27v-play .picker-back { align-self: flex-start; min-height: 44px; margin: 0 0 4px; }
+.w27v-play .w27v-title { margin: 0; }
+.w27v-play .w27v-sub { margin: 4px 0 0; }
+.w27v-player { max-width: 400px; margin: 16px auto; }
+.w27v-play .w27v-yt { width: min(100%, 640px); }
+.w27v-player:has(.w27v-yt) { max-width: 640px; }
+.w27v-ig { width: 100%; height: min(620px, 68vh); background: var(--bg-elev); border: 1px solid color-mix(in srgb, var(--text) 13%, transparent); overflow: hidden; }
+.w27v-ig iframe { width: 100%; height: 100%; border: 0; display: block; }
+.w27v-open { min-height: 44px; }
