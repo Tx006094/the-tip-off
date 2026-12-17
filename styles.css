@@ -2062,3 +2062,22 @@ body { font-family: var(--font-body); font-weight: 400; font-size: 16px; }
 .pcn-when { color: var(--muted); font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
 .pc-next.pcn .btn { width: 100%; justify-content: center; margin-top: 4px; }
 .modal :is(.modal-close, .sheet-close, [data-close]) { border-radius: 0 !important; }
+
+/* Game window (UI/UX pass) */
+.m-hero::before { inset: 0; background: linear-gradient(90deg, var(--ta, transparent) 0%, var(--ta, transparent) 35%, transparent 65%); }
+.m-event-line { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font: 600 14px var(--font-body); color: #e7c873; margin-top: -6px; }
+.m-event-line svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; }
+.m-team .nm { font: 700 clamp(20px, 3.2vw, 28px)/1.15 var(--font-display); }
+.m-team .rk { font: 600 15px var(--font-body); color: rgba(255,255,255,.6); margin-right: 6px; vertical-align: 3px; }
+.m-mascot { font: 500 13px var(--font-body); color: rgba(255,255,255,.62); margin-top: 2px; }
+.m-vs { font: 600 15px var(--font-body); color: rgba(255,255,255,.6); text-transform: none; }
+.m-fav.btn { min-height: 34px; padding: 4px 12px; font-size: 13px; margin-top: 8px; }
+.m-body .verdict { padding: 12px 14px; gap: 10px; align-items: flex-start; }
+.m-body .verdict > svg { width: 18px; height: 18px; margin-top: 2px; }
+.m-body .verdict > div { font: 600 15px/1.35 var(--font-body); }
+.m-body .verdict small { font: 400 13px/1.45 var(--font-body); margin-top: 2px; display: block; color: var(--muted); }
+.m-body .watch .access { background: var(--surface-2) !important; color: var(--muted) !important; font-weight: 500; }
+.m-body .watch .access.mine { color: var(--mine) !important; }
+.m-body .watch .wbtn { justify-self: start; margin-top: 10px; min-height: 40px; }
+.m-foot { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 10px; }
+.m-foot > *, .m-foot .cal-menu > summary { width: 100%; justify-content: center; }

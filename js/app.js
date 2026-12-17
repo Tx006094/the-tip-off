@@ -2165,9 +2165,8 @@
         : `<div class="verdict unknown">${ICON.info}<div>Check the broadcaster<small>We don't have pricing for this channel yet.</small></div></div>`;
     const rows = platforms.map((p) => `<div class="watch">
         <div class="wn">${esc(p.name)} <span class="access ${p.access}">${esc(p.access === "unknown" ? "Unknown" : ACCESS_LABEL[p.access])}</span>${p.access !== "free" && cov.has(p.id) ? `<span class="access mine">${ICON.check}You have this</span>` : ""}</div>
-        <div class="wp">${esc(p.price)}</div>
         <div class="wnote">${esc(p.note)}</div>
-        ${p.url ? `<a class="wlink" href="${esc(p.url)}" target="_blank" rel="noopener">Go to ${esc(p.name)} ${ICON.ext}</a>` : ""}
+        ${p.url ? `<a class="btn btn-ghost wbtn" href="${esc(p.url)}" target="_blank" rel="noopener">Watch on ${esc(p.name)} ${ICON.ext}</a>` : ""}
       </div>`).join("");
     return verdict + noteHTML + `<h3>Where to watch${state.region === "ca" ? " in Canada" : ""}</h3><div class="watch-list">${rows}</div>`;
   }
@@ -2472,10 +2471,11 @@
       // Each team: logo + name open its schedule; a small Follow button sits under the name.
       const side = (t) => {
         const key = t.id ? `${g.league}:${t.id}` : "";
-        const face = `${logoHTML(t)}<div class="nm">${t.rank ? `<span class="rk">#${t.rank}</span> ` : ""}${esc(t.name)}</div>`;
+        const short = t.short || t.name, mascot = t.short && t.name.startsWith(t.short) && t.name !== t.short ? t.name.slice(t.short.length).trim() : "";
+        const face = `${logoHTML(t)}<div class="nm">${t.rank ? `<span class="rk">${t.rank}</span>` : ""}${esc(short)}</div>${mascot ? `<div class="m-mascot">${esc(mascot)}</div>` : ""}`;
         return `<div class="m-team">${key ? `<button type="button" class="m-team-link" data-team="${esc(key)}" aria-label="${esc(t.name)} schedule" title="See the ${esc(t.short || t.name)} schedule">${face}</button>` : face}${g.state !== "pre" && t.score !== "" ? `<div class="sc">${esc(t.score)}</div>` : ""}${key && teamByKey.has(key) ? favButton(key, t.short || t.name, true) : ""}</div>`;
       };
-      top = `<h2 class="sr-only" id="modalTitle">${esc(matchupLabel(g))}</h2><div class="m-matchup">${side(g.away)}<div class="m-vs" aria-hidden="true">${g.neutral ? "VS" : "@"}</div>${side(g.home)}</div>`;
+      top = `<h2 class="sr-only" id="modalTitle">${esc(matchupLabel(g))}</h2><div class="m-matchup">${side(g.away)}<div class="m-vs" aria-hidden="true">${g.neutral ? "vs." : "at"}</div>${side(g.home)}</div>`;
     } else {
       top = `<h2 class="m-title" id="modalTitle">${esc(g.title)}</h2>${g.id === "wnba-2027-open" ? "" : `<div class="m-when">${esc(g.subtitle || "")}</div>`}`;
     }
@@ -2483,7 +2483,7 @@
     const place = [g.venue, g.city].filter(Boolean).join(" · ");
     const html = `<div class="m-hero" style="${artBackground(g)}">
         <span class="eyebrow" style="--c:${lg.color};justify-content:center"><span class="league-tag">${esc(lg.name)}</span></span>
-        ${showcaseName(g) ? `<div class="m-event">${eventTag(g)}</div>` : ""}
+        ${showcaseName(g) ? `<div class="m-event-line">${ICON.trophy || ""}${esc(showcaseName(g))}</div>` : ""}
         ${top}
         <div class="m-when"><strong>${when}</strong>${place ? esc(place) : ""}${g.note && !showcaseName(g) ? `<div>${esc(g.note)}</div>` : ""}</div>
       </div>
