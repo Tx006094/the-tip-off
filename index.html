@@ -7,10 +7,11 @@
   <meta name="description" content="Find where to watch every women's basketball game: WNBA, NCAA Division I college, Unrivaled, UpShot League and Olympic/FIBA. See TV channels and streaming services in the U.S. and Canada, and which games are free." />
   <meta name="keywords" content="where to watch women's basketball, WNBA streaming, women's college basketball TV schedule, Unrivaled TV, UpShot League stream, free women's basketball streams, watch WNBA in Canada, Toronto Tempo TSN" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
-  <meta name="theme-color" content="#0a0a0c" />
+  <meta name="theme-color" content="#f6f5f2" />
   <meta name="application-name" content="The Tip-Off" />
   <meta name="apple-mobile-web-app-title" content="The Tip-Off" />
-  <meta name="color-scheme" content="dark" />
+  <meta name="color-scheme" content="light dark" />
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 
   <link rel="canonical" href="https://thetipoffguide.com/" />
 
@@ -42,7 +43,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600;700&display=swap" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600;700&display=swap" /></noscript>
-  <link rel="stylesheet" href="styles.css?v=20261216d" />
+  <link rel="stylesheet" href="styles.css?v=20261216k" />
   <!-- Motion (motion.dev) 14.4.0, MIT. Loads after the page; the site works without it. -->
   <script src="js/vendor/motion-14.4.0.js" defer></script>
 
@@ -165,6 +166,11 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
         </button>
       </form>
+      <!-- Light / dark switch; the choice is saved on this device -->
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode">
+        <svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
       <!-- Phones: show a QR code so someone nearby can open the site with their camera -->
       <button type="button" class="qr-toggle" data-qr-open aria-label="Show a QR code to share The Tip-Off">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4h-4z"/></svg>
@@ -371,6 +377,6 @@
   <script src="js/teams-data.js?v=20261113g" defer></script>
   <script src="js/players-data.js?v=20261124a" defer></script>
   <script src="js/news-data.js?v=20261114e" defer></script>
-  <script src="js/app.js?v=20261216c" defer></script>
+  <script src="js/app.js?v=20261216k" defer></script>
 </body>
 </html>

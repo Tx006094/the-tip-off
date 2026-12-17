@@ -495,7 +495,8 @@
 
   // ---------- rendering: pieces ----------
   // ESPN publishes dark-background versions of team logos; use them so navy/black logos stay visible.
-  const darkLogo = (url) => url.replace(/(\/i\/teamlogos\/[a-z]+\/)500\//, "$1500-dark/");
+  const isLight = () => document.documentElement.dataset.theme !== "dark";
+  const darkLogo = (url) => isLight() ? url : url.replace(/(\/i\/teamlogos\/[a-z]+\/)500\//, "$1500-dark/");
   // ESPN logos are 500×500 files; ask ESPN's resizer for a copy at the size we show (×2 for sharp phone screens).
   // A quick-pick logo drops from about 95 KB to about 9 KB.
   function sizedLogo(url, px) {
@@ -2876,6 +2877,7 @@
   }
 
   document.addEventListener("click", (ev) => {
+    if (ev.target.closest("[data-theme-toggle]")) return void setTheme(isLight() ? "dark" : "light");
     if (ev.target.closest("[data-w27-videos]")) return void openW27Videos();
     if (ev.target.closest("[data-w27-close]")) { try { localStorage.setItem("wnba27Closed", "1"); } catch {} ev.target.closest(".w27")?.remove(); return; }
     const t = ev.target.closest("[data-game],[data-team],[data-league],[data-price],[data-platform],[data-close],[data-scroll],[data-fav],[data-follow],[data-share],[data-retry],[data-anchor],[data-open-free],[data-open-row],[data-free-league],[data-region],[data-open-big],[data-open-services],[data-ics],[data-ics-team],[data-svc-clear],[data-sched-day],[data-sched-all],[data-sched-pick],[data-sched-remove],[data-sched-clear],[data-sched-conf-clear]");
@@ -3135,6 +3137,21 @@
   });
 
   // The header stays on screen while scrolling (it used to slide away on phones).
+
+  // ---------- light / dark ----------
+  function syncThemeButton() {
+    const b = $("[data-theme-toggle]"); if (!b) return;
+    const next = isLight() ? "dark" : "light";
+    b.setAttribute("aria-label", `Switch to ${next} mode`); b.title = `Switch to ${next} mode`;
+    $('meta[name="theme-color"]')?.setAttribute("content", isLight() ? "#f6f5f2" : "#0a0a0c");
+  }
+  function setTheme(t) {
+    document.documentElement.dataset.theme = t;
+    try { localStorage.setItem("theme", t); } catch {}
+    syncThemeButton();
+    render(); // logos switch between ESPN's light- and dark-background versions
+  }
+  syncThemeButton();
 
   // ---------- boot ----------
   $("#year").textContent = new Date().getFullYear();

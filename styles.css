@@ -1523,7 +1523,7 @@ section + section, .shelf, .sec-head { margin-top: 12px; }
 /* QR share (phones) */
 .qr-toggle { display: none; }
 @media (max-width: 760px) {
-  .qr-toggle { display: grid; place-items: center; order: 2; margin-left: auto; width: 44px; height: 44px; border-radius: 12px;
+  .qr-toggle { display: grid; place-items: center; order: 2; margin-left: 8px; width: 44px; height: 44px; border-radius: 12px;
     border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); }
   .qr-toggle svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2; fill: none; }
   .qr-toggle + .search-toggle { margin-left: 8px; }
@@ -1820,3 +1820,56 @@ a.w27v-row:hover { border-color: color-mix(in srgb, #f97316 55%, transparent); }
 .w27-cards .card { width: auto; min-width: 0; }
 .w27-cards .card-art { aspect-ratio: auto; height: 120px; }
 @media (max-width: 640px) { .w27-cards { grid-template-columns: 1fr; } }
+
+/* =========================================================
+   Light mode (the default). Dark keeps the original look.
+   ========================================================= */
+:root[data-theme="light"] {
+  --bg: #f6f5f2;
+  --bg-elev: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f1f0ec;
+  --surface-3: #e6e5e0;
+  --line: rgba(0, 0, 0, 0.08);
+  --line-strong: rgba(0, 0, 0, 0.16);
+  --text: #16161a;
+  --muted: #5c5c66;
+  --dim: #6b6b74;
+  --accent: #e2470a;
+  --accent-soft: rgba(226, 71, 10, 0.10);
+  --free: #0f7a43;
+  --free-bg: rgba(15, 122, 67, 0.10);
+  --paid: #a15c00;
+  --paid-bg: rgba(217, 119, 6, 0.12);
+  --tv: #1d4ed8;
+  --tv-bg: rgba(29, 78, 216, 0.09);
+  --event: #7c5e10;
+  --live: #d91c1c;
+  --mine: #0f766e;
+  --mine-bg: rgba(15, 118, 110, 0.10);
+  --shadow: 0 1px 2px rgba(0,0,0,.06), 0 6px 18px -6px rgba(0,0,0,.14);
+  color-scheme: light;
+}
+:root[data-theme="light"] body { background: var(--bg); color: var(--text); }
+.theme-toggle { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 12px; cursor: pointer;
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); }
+.theme-toggle svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2; fill: none; }
+.theme-toggle .ic-sun { display: none; }
+:root[data-theme="dark"] .theme-toggle .ic-sun { display: block; }
+:root[data-theme="dark"] .theme-toggle .ic-moon { display: none; }
+@media (max-width: 760px) { .theme-toggle { order: 2; margin-left: auto; } .masthead.searching .theme-toggle { display: none; } }
+/* Light mode: the header and the picture areas (team colours, podcast strip) keep dark ink rules where they sit on dark art */
+:root[data-theme="light"] .masthead { background: rgba(246, 245, 242, 0.86); }
+:root[data-theme="light"] :is(.hero, .m-hero, .card-art, .ix-hero, .pcb-top, .tsb-top) {
+  --text: #f4f4f5; --muted: #c4c4cc; --dim: #a1a1aa; --line: rgba(255,255,255,.1); --line-strong: rgba(255,255,255,.2);
+  --accent: #fa4e02; --free: #3ddc97; --free-bg: rgba(61,220,151,.16); --paid: #fbbf24; --paid-bg: rgba(251,191,36,.16);
+  --tv: #8ab4ff; --tv-bg: rgba(138,180,255,.16); --event: #e8d5a3; --live: #ff3b3b; --mine: #5eead4; --mine-bg: rgba(94,234,212,.16);
+  --surface: #17171c; --surface-2: #202027; --bg-elev: #111114; color: var(--text);
+}
+:root[data-theme="light"] .brand-word { filter: brightness(0) saturate(100%) invert(7%); }
+:root[data-theme="light"] :is(.card, .lg-card, .nw-item, .mt-card, .legend, .notice, .w27, .chip, .segmented, .filter-toggle) { box-shadow: var(--shadow); }
+:root[data-theme="light"] .ts-tabs button[aria-selected="true"] { color: #fff; }
+:root[data-theme="light"] .tab { color: var(--muted); }
+:root[data-theme="light"] .tab:is(:hover, .active) { color: var(--text); }
+:root[data-theme="light"] .event-banner { background: #fff !important; }
+:root[data-theme="light"] :is(.pcb-stats, .tsb-band) { background: color-mix(in srgb, var(--tc) 32%, #0a0a0c); }
