@@ -1494,6 +1494,7 @@
     x.fillText(`${lead} · ${range}${total > 1 ? ` · ${page}/${total}` : ""}`, P, 330, W - P * 2);
     // games by day
     let y = 372, day = "", li = 0;
+    font(800, 22); const badgeW = Math.min(200, Math.max(...games.map((g) => x.measureText(shChan(g)).width)) + 32);
     const rowH = 84, nameMax = W - P * 2 - 48 - 130 - 170;
     for (const g of games) {
       const d = shDay(g.date);
@@ -1524,7 +1525,7 @@
       team(g.home, logos[li * 2 + 1]);
       // channel badge, then time to its left
       const ch = shChan(g);
-      font(800, 22); const bw = Math.min(200, x.measureText(ch).width + 32);
+      font(800, 22); const bw = badgeW; // one width per image so every time lines up
       x.fillStyle = C.s2; rr(W - P - 24 - bw, cy - 22, bw, 44, 0); x.fill(); x.strokeStyle = C.line; x.lineWidth = 2; x.stroke();
       x.fillStyle = C.text; x.textAlign = "center"; x.fillText(ch, W - P - 24 - bw / 2, cy + 1, bw - 16);
       font(700, 30, "Inter"); x.textAlign = "right"; x.fillText(shTime(g), W - P - 24 - bw - 24, cy + 1); x.textAlign = "left";
