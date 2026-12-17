@@ -1835,29 +1835,31 @@
     gameById.set(g.id, g);
     const lg = LEAGUES[g.league];
     const pi = priceInfo(g.platforms);
-    const rk = (t) => (t.rank ? `#${t.rank} ` : "");
-    const title = g.away ? `${rk(g.away)}${g.away.short} ${g.neutral ? "vs." : "at"} ${rk(g.home)}${g.home.short}` : g.title;
+    const rk = (t) => (t.rank ? `<span class="hero-rk">${t.rank} </span>` : "");
+    const titleHTML = g.away ? `${rk(g.away)}${esc(g.away.short)} ${g.neutral ? "vs." : "at"} ${rk(g.home)}${esc(g.home.short)}` : esc(g.title);
     // Each team: logo, and while the game is live its score right underneath (leader bright, trailer dimmer).
     const live = g.state === "in" && g.away && g.away.score != null && g.home.score != null && g.away.score !== "" && g.home.score !== "";
     const lead = live ? Math.sign(Number(g.away.score) - Number(g.home.score)) : 0;
     const side = (tm, trailing) => `<div class="hero-team">${logoHTML(tm, { size: 170, eager: true })}${live ? `<span class="hero-score${trailing ? " trail" : ""}" aria-label="${esc(tm.short || tm.name)} ${esc(tm.score)}">${esc(tm.score)}</span>` : ""}</div>`;
-    const logos = g.away ? `${side(g.away, lead < 0)}<span class="vs">${g.neutral ? "VS" : "@"}</span>${side(g.home, lead > 0)}` : "";
+    const logos = g.away ? `${side(g.away, lead < 0)}<span class="vs">${g.neutral ? "vs." : "at"}</span>${side(g.home, lead > 0)}` : "";
     const yours = includedForMe(g) ? g.platforms.filter((p) => myCoverage().has(p.id)) : [];
     const verdict = pi.kind === "free" ? `Free on ${pi.free.map((p) => p.name).join(", ")}`
       : yours.length ? `Yours on ${yours.map((p) => p.name).join(", ")}`
         : pi.kind === "paid" ? "Subscription needed" : "Broadcast TBA";
+    const chNames = g.platforms.slice(0, 3).map((p) => p.name).join(", ");
+    const heroChip = pi.kind === "free" ? `Free · ${pi.free.map((p) => p.name).join(", ")}` : yours.length ? `Yours · ${yours.map((p) => p.name).join(", ")}` : pi.kind === "paid" ? `Paid · ${chNames}` : "Broadcast TBA";
     const verdictCls = pi.kind === "free" ? "free" : yours.length ? "mine" : pi.kind === "paid" ? "paid" : "tba";
     const w27 = g.id === "wnba-2027-open" ? wnba27Games().sort((a, b) => a.date - b.date).map(cardHTML).join("") : "";
     const hero = `<article class="hero${w27 ? " hero-w27" : ""}">
       <div class="hero-bg" style="${artBackground(g)}"></div>
       <div class="hero-logos">${logos}</div>
       <div class="hero-content">
-        <span class="eyebrow" style="--c:${lg.color}"><span class="league-tag">${esc(lg.name)}</span>${g.state === "in" ? `<span class="live-badge">LIVE</span>` : "<span>· Featured</span>"}</span>
-        <h2>${esc(title)}</h2>
-        ${eventTag(g, "event-tag hero-event")}
+        <span class="eyebrow" style="--c:${lg.color}"><span class="league-tag">${esc(lg.name)}</span>${g.state === "in" ? `<span class="live-badge">LIVE</span>` : "<span class=\"hero-feat\">· Featured</span>"}</span>
+        <h2>${titleHTML}</h2>
+        ${showcaseName(g) ? `<div class="m-event-line hero-event-line">${ICON.trophy || ""}${esc(showcaseName(g))}</div>` : ""}
         <div class="meta">${esc(g.state === "in" ? g.statusText : whenLabel(g, "long"))}${g.note && !showcaseName(g) ? " · " + esc(g.note) : ""}${!g.away && g.subtitle && !w27 ? " · " + esc(g.subtitle) : ""}</div>
         ${w27 ? `<div class="hero-w27-cards">${w27}</div>` : ""}
-        <div class="platform-row hero-platforms"${w27 ? " hidden" : ""}><span class="pill hero-verdict ${verdictCls}">${esc(verdict)}</span>${platformTags(g.platforms, 4)}</div>
+        <div class="platform-row hero-platforms"${w27 ? " hidden" : ""}><span class="pill hero-verdict ${verdictCls}">${esc(heroChip)}</span></div>
         <div class="hero-actions">
           <button type="button" class="btn btn-primary" data-game="${esc(g.id)}">${ICON.play}Where to watch</button>
           ${bigGames().length > 1 ? `<button type="button" class="btn btn-ghost hero-more" data-open-big>More big games <span class="hero-more-n">${bigGames().length}</span> <span aria-hidden="true">→</span></button>` : ""}

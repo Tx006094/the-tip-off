@@ -2081,3 +2081,11 @@ body { font-family: var(--font-body); font-weight: 400; font-size: 16px; }
 .m-body .watch .wbtn { justify-self: start; margin-top: 10px; min-height: 40px; }
 .m-foot { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 10px; }
 .m-foot > *, .m-foot .cal-menu > summary { width: 100%; justify-content: center; }
+
+/* Feature card (UI/UX pass) */
+.hero-bg::before { inset: 0; background: linear-gradient(90deg, var(--ta, transparent) 0%, var(--ta, transparent) 40%, transparent 70%); }
+.hero h2 .hero-rk { font: 600 .42em var(--font-body); color: rgba(255,255,255,.55); margin-right: .25em; vertical-align: .55em; }
+.hero-event-line { justify-content: flex-start; margin: 2px 0 0; }
+.hero .eyebrow { gap: 6px; }
+.hero .eyebrow .hero-feat { margin: 0; }
+.hero .vs { text-transform: none; }
