@@ -412,11 +412,11 @@
       <button type="button" class="w27-x" data-w27-close aria-label="Close">×</button>
       <span class="w27-kicker">Just released</span>
       <h2 class="w27-title">The 2027 WNBA schedule is out</h2>
-      <p class="w27-dek">50 games a team. Opening night is ${esc(when)}. Follow your teams and their games land at the top of your page.</p>
+      <p class="w27-dek">50 games a team. Opening night is ${esc(when)}. <a class="w27-follow" href="#teams">Follow your teams</a> and their games land at the top of your page.</p>
       <div class="w27-actions">
         <button type="button" class="btn btn-primary" data-game="wnba-2027-open">See opening night</button>
-        <a class="btn btn-ghost" href="#teams">Follow your team</a>
-        <button type="button" class="btn btn-ghost" data-w27-videos>${ICON.play}Team schedule release videos</button>
+        <a class="btn btn-ghost w27-follow-btn" href="#teams">Follow your team</a>
+        <button type="button" class="btn btn-ghost" data-w27-videos>${ICON.play}<span class="w27-long">Team schedule release </span><span class="w27-v">videos</span></button>
       </div>
     </section>`;
   }
@@ -1647,6 +1647,7 @@
         </div>
         <ul class="sched-suggest" id="schedSuggest" role="listbox" aria-label="Teams" hidden></ul>
       </div>
+      ${confSelectHTML() ? `<button type="button" class="conf-toggle" data-conf-toggle aria-expanded="${!!schedConf}">Conference${schedConf ? `: ${esc(confLabel(schedConf))}` : ""}</button>` : ""}
       ${confSelectHTML()}
       </div>
       <div class="st-wrap">${schedTeamsRowHTML()}
@@ -2032,7 +2033,8 @@
   function renderChips() {
     const chips = [["all", "All leagues", ""], ...Object.values(LEAGUES).map((l) => [l.id, l.name, l.color])];
     $("#leagueChips").innerHTML = chips.map(([id, name, c]) =>
-      `<button type="button" class="chip" data-league="${id}" aria-pressed="${state.league === id}"${c ? ` style="--c:${c}"` : ""}>${c ? '<span class="dot" aria-hidden="true"></span>' : ""}${esc(name)}</button>`).join("");
+      `<button type="button" class="chip" data-league="${id}" aria-pressed="${state.league === id}"${c ? ` style="--c:${c}"` : ""}>${c ? '<span class="dot" aria-hidden="true"></span>' : ""}${id === "all" ? `All<span class="chip-long"> leagues</span>` : esc(name)}</button>`).join("")
+      + `<button type="button" class="chip chip-more" data-chips-more aria-expanded="${$("#leagueChips").classList.contains("is-open")}">${$("#leagueChips").classList.contains("is-open") ? "Fewer" : `+${chips.length - 2}<span class="sr-only"> more leagues</span>`}</button>`;
     $$("#priceSeg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.price === state.price)));
     $$("#regionSeg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.region === state.region)));
     const ft = $("#filterToggle");
@@ -2923,6 +2925,8 @@
 
   document.addEventListener("click", (ev) => {
     if (ev.target.closest("[data-theme-toggle]")) return void setTheme(isLight() ? "dark" : "light");
+    if (ev.target.closest("[data-chips-more]")) { $("#leagueChips").classList.toggle("is-open"); return void renderChips(); }
+    { const ct = ev.target.closest("[data-conf-toggle]"); if (ct) { const on = ct.getAttribute("aria-expanded") !== "true"; ct.setAttribute("aria-expanded", String(on)); if (on) $("#schedConf")?.focus(); return; } }
     if (ev.target.closest("[data-w27-videos]")) return void openW27Videos();
     { const pv = ev.target.closest("[data-w27-play]"); if (pv) return void playW27Video(pv.dataset.w27Play); }
     if (ev.target.closest("[data-w27-close]")) { wnba27BannerHTML.closed = true; ev.target.closest(".w27")?.remove(); return; }
