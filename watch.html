@@ -63,7 +63,7 @@
     .cover:hover .bigplay { transform:scale(1.08); }
     .cover:focus-visible { outline:3px solid var(--accent); outline-offset:-3px; }
     .now small { display:block; margin-top:14px; color:var(--accent); font-weight:700; font-size:12px; letter-spacing:.08em; text-transform:uppercase; }
-    .now h1 { margin:4px 0 0; font:800 clamp(20px,2.4vw,26px)/1.2 var(--font-display); font-stretch:85%; }
+    .now h2 { margin:4px 0 0; font:800 clamp(20px,2.4vw,26px)/1.2 var(--font-display); font-stretch:85%; }
     .list { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:26px 20px; }
     .tile { width:100%; display:flex; flex-direction:column; gap:10px; padding:0; border:0; border-radius:20px; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; }
     .tile:hover .th img { transform:scale(1.04); }
@@ -81,7 +81,7 @@
     .tools button:hover { border-color:var(--text); }
     .tools .ok { color:var(--accent); font-size:13px; font-weight:700; align-self:center; }
     .chapters { margin:16px 0 0; }
-    .chapters h2, .about h2 { font:800 13px var(--font-display); letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin:0 0 8px; }
+    .chapters h3, .about h3 { font:800 13px var(--font-display); letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin:0 0 8px; }
     .chap-list { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; scrollbar-width:thin; }
     .chap { flex:0 0 auto; max-width:220px; text-align:left; padding:8px 12px; border-radius:12px; border:1px solid var(--line); background:var(--surface); color:var(--text); font:500 13px/1.3 var(--font-body); cursor:pointer; }
     .chap b { display:block; color:var(--accent); font-size:12px; }
@@ -109,7 +109,21 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
     }
-    .tile .th .dur, .meta, .chap b, #shareAt { font-variant-numeric: tabular-nums; }
+    .tile .th .dur, .meta, .chap b, #shareAt, .tmeta { font-variant-numeric: tabular-nums; }
+    /* UI/UX pass */
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+    .ix-h1 { margin:0; line-height:0; }
+    .top .back, .hero .sub { display:inline-flex; align-items:center; min-height:44px; }
+    .hero .sub { margin-top:6px; padding:0 8px; }
+    .tools button, .upnext button { min-height:44px; }
+    .about .more { display:inline-flex; align-items:center; min-height:44px; margin-top:0; }
+    .frame, .tile, .tile .th, .tools button, .chap, .about, .upnext button, .cta, .hero img, .tile .th .dur, .theme-toggle { border-radius:0; }
+    .tile[aria-current="true"] .th::after { border-radius:0 !important; top:auto; bottom:10px; }
+    .main { width:100%; max-width:800px; margin:0 auto; }
+    .eps-h { font:800 13px var(--font-display); letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin:0 0 14px; }
+    .tile b { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; min-height:calc(3 * 1.35em); }
+    .tmeta { display:block; padding:0 4px; margin-top:-4px; color:var(--muted); font-size:13px; }
+    .tile[aria-current="true"] .tmeta { color:var(--muted); }
 </style>
 </head>
 <body>
@@ -123,21 +137,20 @@
         </button></div>
     </div>
     <div class="hero">
-      <img class="ix-dark" src="/assets/ix/ix-podcast-logo.png?v=3" width="640" height="84" alt="TheIXPodcast" />
-      <img class="ix-light" src="/assets/ix/ix-podcast-logo-light.png?v=1" width="640" height="84" alt="TheIXPodcast" />
+      <h1 class="ix-h1"><img class="ix-dark" src="/assets/ix/ix-podcast-logo.png?v=3" width="640" height="84" alt="" /><img class="ix-light" src="/assets/ix/ix-podcast-logo-light.png?v=1" width="640" height="84" alt="" /><span class="sr-only">TheIXPodcast</span></h1>
       <p>WNBA and NCAA women's basketball talk, now on The Tip-Off.</p>
       <a class="sub" href="https://www.youtube.com/@theixpodcast?sub_confirmation=1" target="_blank" rel="noopener">Subscribe on YouTube →</a>
     </div>
     <div class="player-grid">
       <div class="main" id="mainPlayer">
-        <div class="frame" id="frame"></div>
-        <div class="now"><small>Now playing</small><h1 id="nowTitle"></h1><p class="meta" id="nowMeta"></p>
+        <div class="frame" id="frame" tabindex="-1"></div>
+        <div class="now"><small>Now playing</small><h2 id="nowTitle"></h2><p class="meta" id="nowMeta"></p>
           <div class="tools"><button type="button" id="shareNow">Share</button><button type="button" id="shareAt" hidden>Share from 0:00</button><span class="ok" id="shareOk" hidden>Link copied</span></div>
-          <div class="chapters" id="chapters" hidden><h2>Chapters</h2><div class="chap-list" id="chapList"></div></div>
-          <div class="about clamp" id="about" hidden><h2>About this episode</h2><p id="aboutText"></p><button type="button" class="more" id="aboutMore">Show more</button></div>
+          <div class="chapters" id="chapters" hidden><h3>Chapters</h3><div class="chap-list" id="chapList"></div></div>
+          <div class="about clamp" id="about" hidden><h3>About this episode</h3><p id="aboutText"></p><button type="button" class="more" id="aboutMore">Show more</button></div>
         </div>
       </div>
-      <ul class="list" id="list" aria-label="More episodes"></ul>
+      <section class="eps" aria-labelledby="epsTitle"><h2 class="eps-h" id="epsTitle">More episodes</h2><ul class="list" id="list"></ul></section>
     </div>
     <a class="cta" href="/#schedule">Find Tonight's Games</a>
   </div>
@@ -161,6 +174,7 @@
     VIDEOS.forEach((v) => { v.title = v.title.replace(/\.\.\./g, "…"); if (v.desc) v.desc = v.desc.replace(/\.\.\./g, "…"); });
     const $ = (s) => document.querySelector(s);
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+    const fmtDate = (d, m = "long") => (d ? new Date(d + "T12:00:00").toLocaleDateString([], { month: m, day: "numeric", year: "numeric" }) : "");
     const clock = (sec) => { sec = Math.max(0, Math.floor(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s2 = String(sec % 60).padStart(2, "0"); return h ? `${h}:${String(m).padStart(2, "0")}:${s2}` : `${m}:${s2}`; };
     /** Chapters from description timestamps (YouTube's rule: starts at 0:00, at least three, in order). */
     function chapters(desc) {
@@ -233,10 +247,11 @@
       const n = (cur + 1) % VIDEOS.length;
       if (n === cur) return;
       let left = 5;
-      $("#frame").insertAdjacentHTML("beforeend", `<div class="upnext" role="dialog" aria-label="Up next"><div><small>Up next in <span id="unLeft">${left}</span></small>
+      $("#frame").insertAdjacentHTML("beforeend", `<div class="upnext" role="dialog" aria-label="Up next" aria-describedby="unSay"><div><span class="sr-only" id="unSay" aria-live="assertive">Episode finished. Up next: ${esc(VIDEOS[n].title)}. It starts in ${left} seconds. Press Cancel to stay.</span><small aria-hidden="true">Up next in <span id="unLeft">${left}</span></small>
         <b>${esc(VIDEOS[n].title)}</b><div class="row"><button type="button" class="go" id="unGo">Play now</button><button type="button" id="unCancel">Cancel</button></div></div></div>`);
       $("#unGo").onclick = () => play(n, 0, true);
-      $("#unCancel").onclick = stopCountdown;
+      $("#unCancel").onclick = () => { stopCountdown(); $("#frame").focus(); };
+      $("#unGo").focus({ preventScroll: true });
       countdown = setInterval(() => { left--; const el = $("#unLeft"); if (el) el.textContent = left; if (left <= 0) play(n, 0, true); }, 1000);
     }
     const link = (t) => `https://thetipoffguide.com/watch?v=${VIDEOS[cur].id}${t ? `&t=${Math.floor(t)}` : ""}`;
@@ -251,14 +266,25 @@
     $("#chapList").addEventListener("click", (e) => { const b = e.target.closest(".chap"); if (b) seek(+b.dataset.sec); });
     $("#aboutMore").onclick = () => { const c = $("#about").classList.toggle("clamp"); $("#aboutMore").textContent = c ? "Show more" : "Show less"; };
 
-    $("#list").innerHTML = VIDEOS.map((v, i) => `<li><button type="button" class="tile" data-i="${i}" aria-label="Play ${esc(v.title)}${v.len ? `, ${clock(v.len)}` : ""}">
-        <span class="th"><img src="https://img.youtube.com/vi/${v.id}/mqdefault.jpg" alt="${esc(v.title)} thumbnail" width="320" height="180" loading="lazy" decoding="async">${v.len ? `<span class="dur">${clock(v.len)}</span>` : ""}</span>
-        <span><b>${esc(v.title)}</b></span></button></li>`).join("");
+    $("#list").innerHTML = VIDEOS.map((v, i) => `<li><button type="button" class="tile" data-i="${i}" aria-label="Play ${esc(v.title)}${v.date ? `, ${fmtDate(v.date)}` : ""}${v.len ? `, ${clock(v.len)}` : ""}">
+        <span class="th"><img src="https://img.youtube.com/vi/${v.id}/hqdefault.jpg" alt="" width="480" height="270" loading="lazy" decoding="async"></span>
+        <span><b>${esc(v.title)}</b></span><span class="tmeta">${[fmtDate(v.date, "short"), v.len ? clock(v.len) : ""].filter(Boolean).join(" · ")}</span></button></li>`).join("");
     $("#list").addEventListener("click", (e) => {
       const b = e.target.closest(".tile"); if (!b) return;
       play(+b.dataset.i);
       $("#mainPlayer").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     });
+    // Search engines: describe every episode as a video (title, date, length, thumbnail).
+    {
+      const iso = (sec) => `PT${Math.floor(sec / 60)}M${sec % 60}S`;
+      const ld = { "@context": "https://schema.org", "@type": "ItemList", name: "TheIXPodcast episodes", itemListElement: VIDEOS.map((v, i) => ({
+        "@type": "ListItem", position: i + 1, url: `https://thetipoffguide.com/watch?v=${v.id}`,
+        item: { "@type": "VideoObject", name: v.title, description: (v.desc || v.title).split("\n").find((l) => l.trim().length > 40) || v.title,
+          thumbnailUrl: [`https://img.youtube.com/vi/${v.id}/maxresdefault.jpg`, `https://img.youtube.com/vi/${v.id}/hqdefault.jpg`],
+          uploadDate: v.date, ...(v.len ? { duration: iso(v.len) } : {}),
+          embedUrl: `https://www.youtube-nocookie.com/embed/${v.id}`, contentUrl: `https://www.youtube.com/watch?v=${v.id}` } })) };
+      const sc = document.createElement("script"); sc.type = "application/ld+json"; sc.textContent = JSON.stringify(ld); document.head.appendChild(sc);
+    }
     // Shared links: /watch?v=ID&t=SECONDS open that episode at that moment.
     const q = new URLSearchParams(location.search), qi = VIDEOS.findIndex((v) => v.id === q.get("v"));
     play(qi >= 0 ? qi : 0, Number(q.get("t")) || 0);
