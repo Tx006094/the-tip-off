@@ -1700,7 +1700,7 @@
   function scheduleHTML() {
     if (!schedGames.some((g) => g.away)) return "";
     return `<section class="sched-sec" id="schedule" aria-labelledby="schedTitle">
-      ${secHead("Schedule", `Times in ${tzName()}`, { action: `${schedFreeLinkHTML()}<button type="button" class="sh-open" data-share-open>${ICON.share}Share games</button>` }).replace("<h2>", '<h2 id="schedTitle">')}
+      ${secHead("Schedule", `Times in ${tzName()}`, { action: `${confSelectHTML() ? "" : schedFreeLinkHTML()}<button type="button" class="sh-open" data-share-open>${ICON.share}Share games</button>` }).replace("<h2>", '<h2 id="schedTitle">')}
       <div class="sched-tools">
       <div class="sched-find">
         <div class="sched-find-box">
@@ -1711,8 +1711,7 @@
         </div>
         <ul class="sched-suggest" id="schedSuggest" role="listbox" aria-label="Teams" hidden></ul>
       </div>
-      ${confSelectHTML() ? `<button type="button" class="conf-toggle" data-conf-toggle aria-expanded="${!!schedConf}">Conference${schedConf ? `: ${esc(confLabel(schedConf))}` : ""}</button>` : ""}
-      ${confSelectHTML()}
+      ${confSelectHTML() ? `<div class="sched-cf">${confSelectHTML()}<span id="schedFreeBox">${schedFreeBoxHTML()}</span></div>` : ""}
       </div>
       <div class="st-wrap">${schedTeamsRowHTML()}
         <button type="button" class="st-arrow st-prev" data-st-scroll="-1" aria-label="Show earlier teams" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -1730,6 +1729,17 @@
       && (state.league === "all" || g.league === state.league) && priceInfo(g.platforms).kind === "free").length;
     if (!n) return "";
     return `<button type="button" class="sched-free" data-free-league="${state.league === "all" ? "all" : esc(state.league)}" aria-label="${n} ${n === 1 ? "game" : "games"} free to watch today. See them">${n} free<span class="sf-long"> today</span> <span aria-hidden="true">→</span></button>`;
+  }
+
+  // Free box beside the conference dropdown: today's free games still to come for the conference
+  // picked (or all). Taps open the Free to Watch list narrowed to that conference.
+  function schedFreeBoxHTML() {
+    const today = dayKey(new Date());
+    const n = state.games.filter((g) => !g.tba && g.state !== "post" && dayKey(g.date) === today
+      && (state.league === "all" || g.league === state.league) && inConf(g) && priceInfo(g.platforms).kind === "free").length;
+    const who = schedConf ? `${confLabel(schedConf)} ` : "";
+    if (!n) return `<span class="sched-free is-none" role="status">No free<span class="sf-long"> today</span></span>`;
+    return `<button type="button" class="sched-free" data-free-conf="${esc(schedConf)}" aria-label="${n} ${who}${n === 1 ? "game" : "games"} free to watch today. See them">${n} free<span class="sf-long"> today</span> <span aria-hidden="true">→</span></button>`;
   }
 
   function schedBodyHTML() {
@@ -1857,6 +1867,7 @@
     schedConf = value; schedAll = false;
     try { value ? localStorage.setItem("fc-conf", value) : localStorage.removeItem("fc-conf"); } catch { /* storage unavailable */ }
     refreshSchedule();
+    const fb = $("#schedFreeBox"); if (fb) fb.innerHTML = schedFreeBoxHTML();
     const sel = $("#schedConf");
     if (sel) sel.value = value;
     fx("show", $$("#schedBody .srow").slice(0, 8), { y: 8, step: 0.03 });
@@ -2407,6 +2418,7 @@
   }
   function closeModal() {
     if ($("#modal").hidden) return;
+    freeConf = "";
     const token = ++closeToken;
     const out = fx("modalOut", $(".modal-sheet"), $(".modal-backdrop"));
     if (out) out.then(() => { if (token === closeToken) finishClose(); });
@@ -2642,9 +2654,10 @@
 
   // ---------- free-games picker ----------
   let freeLeague = "all";
+  let freeConf = "";  // set only when opened from the Schedule's free box
   let modalKind = null; // "free" while the picker is showing
   function freePickerHTML() {
-    const all = freeGames();
+    const all = freeGames().filter((g) => !freeConf || inConf(g, freeConf));
     const leagues = Object.values(LEAGUES).filter((l) => all.some((g) => g.league === l.id));
     if (freeLeague !== "all" && !leagues.some((l) => l.id === freeLeague)) freeLeague = "all";
     const games = all.filter((g) => freeLeague === "all" || g.league === freeLeague);
@@ -3229,7 +3242,7 @@
     if (ev.target.closest("[data-w27-videos]")) return void openW27Videos();
     { const pv = ev.target.closest("[data-w27-play]"); if (pv) return void playW27Video(pv.dataset.w27Play); }
     if (ev.target.closest("[data-w27-close]")) { wnba27BannerHTML.closed = true; ev.target.closest(".w27")?.remove(); return; }
-    const t = ev.target.closest("[data-game],[data-team],[data-league],[data-price],[data-platform],[data-close],[data-scroll],[data-fav],[data-follow],[data-share],[data-retry],[data-anchor],[data-open-free],[data-open-row],[data-free-league],[data-region],[data-open-big],[data-open-services],[data-ics],[data-ics-team],[data-svc-clear],[data-sched-day],[data-sched-all],[data-sched-pick],[data-sched-remove],[data-sched-clear],[data-sched-conf-clear]");
+    const t = ev.target.closest("[data-game],[data-team],[data-league],[data-price],[data-platform],[data-close],[data-scroll],[data-fav],[data-follow],[data-share],[data-retry],[data-anchor],[data-open-free],[data-free-conf],[data-open-row],[data-free-league],[data-region],[data-open-big],[data-open-services],[data-ics],[data-ics-team],[data-svc-clear],[data-sched-day],[data-sched-all],[data-sched-pick],[data-sched-remove],[data-sched-clear],[data-sched-conf-clear]");
     if (!t) return;
     if (t.dataset.openServices !== undefined) { ev.preventDefault(); return void openServices(); }
     if (t.dataset.schedDay) {
@@ -3303,6 +3316,7 @@
       return;
     }
     if (t.dataset.region) return void setRegion(t.dataset.region);
+    if (t.dataset.freeConf !== undefined) { ev.preventDefault(); freeConf = t.dataset.freeConf; freeLeague = "all"; return void openFreePicker(); }
     if (t.dataset.openFree !== undefined) { ev.preventDefault(); return void openFreePicker(); }
     if (t.dataset.openBig !== undefined) { ev.preventDefault(); return void openBigPicker(); }
     if (t.dataset.openRow) { ev.preventDefault(); return void openRow(t.dataset.openRow); }

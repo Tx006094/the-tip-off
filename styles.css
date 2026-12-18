@@ -2386,3 +2386,15 @@ button.w27v-row:hover { border-color: color-mix(in srgb, #f97316 55%, transparen
 .sched-free:hover { background: var(--free); color: var(--bg); }
 @media (max-width: 640px) { .sf-long { display: none; } .sec-side { gap: 8px; } }
 #view-home { padding-top: 16px; }
+
+/* Conference dropdown + free box share one slot */
+.sched-cf { display: flex; gap: 8px; flex: 0 1 360px; min-width: 0; }
+.sched-cf .sched-conf { flex: 1 1 auto; min-width: 0; max-width: none; }
+.sched-cf #schedFreeBox { display: flex; flex: 0 0 auto; }
+.sched-cf .sched-free { height: 44px; min-width: 82px; justify-content: center; font-size: 14px; }
+.sched-free.is-none { border-color: var(--line-strong); color: var(--muted); cursor: default; }
+.sched-free.is-none:hover { background: transparent; color: var(--muted); }
+@media (max-width: 640px) {
+  .sched-cf { flex: 1 1 100%; }
+  .sched-cf .sched-conf { flex: 1 1 auto; }
+}
