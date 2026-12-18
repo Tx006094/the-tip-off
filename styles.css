@@ -2180,10 +2180,8 @@ button.w27v-row:hover { border-color: color-mix(in srgb, #f97316 55%, transparen
   #leagueChips:not(.is-open) .chip:nth-child(n + 3):not([aria-pressed="true"]):not(.chip-more) { display: none; }
   .chip-more { display: inline-flex; min-width: 44px; justify-content: center; font-weight: 700; }
 
-  /* 6. Search stays; conference picker folds behind a button */
-  .conf-toggle { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--line-strong, var(--line)); background: var(--bg-elev); color: var(--text); font: 600 15px var(--font-body); cursor: pointer; }
-  .conf-toggle::after { content: ""; width: 8px; height: 8px; margin-left: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); }
-  .conf-toggle[aria-expanded="false"] + .sched-conf { display: none; }
+  /* 6. Two full-width controls: search, then the conference dropdown (no extra toggle button) */
+  .sched-find, .sched-conf { flex: 1 1 100%; max-width: none; }
 
   /* 7. Game rows: drop the separate "Paid" tag; "Free" stays as a word */
   .access.paid { display: none; }
