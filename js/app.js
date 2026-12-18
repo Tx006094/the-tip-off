@@ -416,7 +416,7 @@
       <div class="w27-actions">
         <button type="button" class="btn btn-primary" data-game="wnba-2027-open">See opening night</button>
         <a class="btn btn-ghost w27-follow-btn" href="#teams">Follow your team</a>
-        <button type="button" class="btn btn-ghost" data-w27-videos>${ICON.play}<span class="w27-long">Team schedule release </span><span class="w27-v">videos</span></button>
+        <button type="button" class="btn btn-ghost" data-w27-videos>${ICON.play}<span class="w27-lbl"><span class="w27-long">Team schedule release </span><span class="w27-v">videos</span></span></button>
       </div>
     </section>`;
   }
