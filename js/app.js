@@ -1044,6 +1044,94 @@
     set("leagues", Object.keys(LEAGUES).length.toString());
   }
 
+  // ----- New phone layout (preview behind ?new; phones only) -----
+  const NM_MQ = matchMedia("(max-width: 640px)");
+  const isNM = () => document.documentElement.classList.contains("nm") && NM_MQ.matches;
+  let quick = (() => { try { return localStorage.getItem("fc-quick") || ""; } catch { return ""; } })();
+  const QUICK = {
+    live: { label: "Live", test: (g) => g.state === "in" },
+    free: { label: "Free", test: (g) => g.state !== "post" && priceInfo(g.platforms).kind === "free" },
+    top25: { label: "Top 25", test: (g) => !!(g.home?.rank || g.away?.rank) },
+    mine: { label: "My Teams", test: (g) => playsIn(g, new Set(state.favs)) },
+  };
+  const quickPass = (g) => !isNM() || !quick || !QUICK[quick] || QUICK[quick].test(g);
+  function setQuick(v) {
+    quick = v || "";
+    try { quick ? localStorage.setItem("fc-quick", quick) : localStorage.removeItem("fc-quick"); } catch { /* storage unavailable */ }
+    schedAll = false;
+    refreshSchedule();
+    syncBottomNav();
+  }
+  function quickBarHTML(dayGames) {
+    const chip = (id) => {
+      const n = dayGames.filter(QUICK[id].test).length, on = quick === id;
+      return `<button type="button" class="nm-chip nm-${id}" data-quick="${id}" aria-pressed="${on}"${!n && !on ? " disabled" : ""}>${id === "mine" ? '<span aria-hidden="true">★</span> ' : ""}${QUICK[id].label} <em>${n}</em></button>`;
+    };
+    return `<div class="nm-quick" role="group" aria-label="Quick filters">${["live", "free", "top25", "mine"].map(chip).join("")}${confSelectHTML()}<button type="button" class="nm-chip" data-share-open>${ICON.share}Share</button></div>`;
+  }
+  function nmPromosHTML(w27, pe) {
+    const pill = (attrs, k, t) => `<button type="button" class="nm-pill" ${attrs}><b>${k}</b>${t} <span aria-hidden="true">›</span></button>`;
+    const bits = [];
+    if (w27) bits.push(pill('data-nm-jump="nmW27"', "Just released", "2027 WNBA schedule"));
+    if (pe) bits.push(pill('data-nm-jump="nmPE"', "Sat–Sun", "Players Era Showcase"));
+    if (Date.now() < Date.parse("2027-04-13T12:00:00Z")) bits.push(`<a class="nm-pill" href="/draft-lottery"><b>2027 Draft</b>Mock draft <span aria-hidden="true">›</span></a>`);
+    return bits.length ? `<div class="nm-promos" aria-label="Featured">${bits.join("")}</div>` : "";
+  }
+  function syncBottomNav() {
+    const nav = $("#nmNav"); if (!nav) return;
+    const home = (location.hash || "#home").startsWith("#home") || location.hash === "";
+    for (const b of nav.querySelectorAll("[data-bn]")) {
+      const id = b.dataset.bn, on = home && (id === "today" ? !quick : id === quick);
+      on ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current");
+    }
+    const live = state.games.filter((g) => g.state === "in").length;
+    const c = nav.querySelector(".nm-count"); if (c) { c.textContent = live; c.hidden = !live; }
+  }
+  function goSchedule() {
+    const s = $("#schedule"); if (!s) return;
+    const top = s.getBoundingClientRect().top + scrollY - 8;
+    window.scrollTo({ top: Math.max(0, top), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
+  function bottomNav(id) {
+    if (id === "search") { $(".masthead")?.classList.remove("nm-away"); $("[data-search-open]")?.click(); return; }
+    if (id === "mine" && !state.favs.size) { location.hash = "#teams"; return; }
+    const onHome = (location.hash || "#home").startsWith("#home") || location.hash === "";
+    const v = id === "today" ? "" : id;
+    if (id === "today" || id === "live") schedDay = dayKey(new Date());
+    if (!onHome) { quick = v; try { v ? localStorage.setItem("fc-quick", v) : localStorage.removeItem("fc-quick"); } catch { /* */ } location.hash = "#home"; setTimeout(goSchedule, 350); return; }
+    setQuick(quick === v && v ? "" : v);
+    goSchedule();
+  }
+  function mountNM() {
+    if (!document.documentElement.classList.contains("nm") || $("#nmNav")) return;
+    const icon = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+    const item = (id, label, d, extra = "") => `<button type="button" class="nm-bn" data-bn="${id}">${extra}${icon(d)}<span>${label}</span></button>`;
+    document.body.insertAdjacentHTML("beforeend", `<nav class="nm-nav" id="nmNav" aria-label="Quick navigation">
+      ${item("today", "Today", '<rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/>')}
+      ${item("live", "Live", '<circle cx="12" cy="12" r="3"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7"/>', '<span class="nm-count" hidden></span>')}
+      ${item("free", "Free", '<path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/>')}
+      ${item("mine", "My Teams", '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/>')}
+      ${item("search", "Search", '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>')}
+    </nav>`);
+    // Header slides away while scrolling down and comes back on the way up; the day tabs pin under it.
+    const mh = $(".masthead");
+    let lastY = scrollY, ticking = false;
+    const setTop = () => document.documentElement.style.setProperty("--nm-top", (mh.classList.contains("nm-away") ? 0 : mh.offsetHeight) + "px");
+    addEventListener("scroll", () => {
+      if (ticking) return; ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        if (!isNM()) { mh.classList.remove("nm-away"); return; }
+        const y = scrollY, d = y - lastY;
+        if (Math.abs(d) > 6) { mh.classList.toggle("nm-away", d > 0 && y > mh.offsetHeight + 40); lastY = y; setTop(); }
+      });
+    }, { passive: true });
+    new ResizeObserver(setTop).observe(mh);
+    setTop();
+    NM_MQ.addEventListener("change", () => render());
+    syncBottomNav();
+  }
+
   function renderHome() {
     const el = $("#view-home");
     if (state.loading) {
@@ -1099,9 +1187,13 @@
 
     const real = filtered.filter((g) => !g.tba);
     const hero = pickHero(filtered);
-    html += wnba27BannerHTML();
+    const nm = isNM();
+    const w27HTML = wnba27BannerHTML();
     const pe = playersEraHTML();
-    if (pe) html += pe; else if (hero) html += featureHTML(hero, real);
+    const featureBlock = pe ? `<div id="nmPE">${pe}</div>` : hero ? featureHTML(hero, real) : "";
+    // New phone layout: slim promo pills here; the full banner and feature card move below the schedule.
+    if (nm) html += nmPromosHTML(w27HTML, pe);
+    else { html += w27HTML; html += featureBlock; }
 
     const lg = state.league !== "all" ? LEAGUES[state.league] : null;
     const seasonLg = state.league === "wnba" || state.league === "unrivaled" ? state.league : "";
@@ -1113,16 +1205,21 @@
     if (state.liveFailed) {
       html += `<div class="notice">Live schedules couldn't load right now. Showing announced events only. <button type="button" class="btn btn-ghost" data-retry>Try again</button></div>`;
     }
-    html += legendHTML();
+    if (!nm) html += legendHTML();
 
     const today = dayKey(new Date());
-    html += shelfHTML("Live Now", real.filter((g) => g.state === "in"), "", { color: "var(--live)", live: true });
+    if (!nm) html += shelfHTML("Live Now", real.filter((g) => g.state === "in"), "", { color: "var(--live)", live: true });
     // My Teams lives inside the Schedule (team chips under the search)
     schedGames = real.filter((g) => dayKey(g.date) >= today);
     if (lastNight) { const have = new Set(schedGames.map((g) => g.id)); schedGames = schedGames.concat(lastNight.filter((g) => !have.has(g.id) && passesFilters(g))); }
     { const have = new Set(schedGames.map((g) => g.id)); schedGames = schedGames.concat(pastGames.filter((g) => !have.has(g.id) && passesFilters(g))); }
     html += seasonLg && !inWindow ? seasonHTML(seasonLg) : scheduleHTML();
     if (seasonLg && inWindow) html += seasonHTML(seasonLg, { full: true });
+    if (nm) {
+      if (w27HTML) html += `<div id="nmW27">${w27HTML}</div>`;
+      html += featureBlock;
+      html += legendHTML();
+    }
     html += shelfHTML("On National TV", real.filter((g) => g.state === "pre" && g.platforms.some((p) => NATIONAL.has(p.id))), "", { color: "var(--tv)" });
     html += shelfHTML("Top 25 Matchups", real.filter((g) => g.state === "pre" && g.home.rank && g.away?.rank), "Both teams ranked", { color: "var(--accent)" });
     if (state.price !== "paid") html += shelfHTML("Free to Watch", real.filter((g) => g.state === "pre" && priceInfo(g.platforms).kind === "free"), "No subscription needed", { color: "var(--free)" });
@@ -1699,6 +1796,10 @@
 
   function scheduleHTML() {
     if (!schedGames.some((g) => g.away)) return "";
+    if (isNM()) return `<section class="sched-sec nm-sched" id="schedule" aria-labelledby="schedTitle">
+      <h2 class="sr-only" id="schedTitle">Schedule</h2>
+      <div id="schedBody">${schedBodyHTML()}</div>
+    </section>`;
     return `<section class="sched-sec" id="schedule" aria-labelledby="schedTitle">
       ${secHead("Schedule", `Times in ${tzName()}`, { action: `${confSelectHTML() ? "" : schedFreeLinkHTML()}<button type="button" class="sh-open" data-share-open>${ICON.share}Share games</button>` }).replace("<h2>", '<h2 id="schedTitle">')}
       <div class="sched-tools">
@@ -1811,18 +1912,23 @@
           ? `<div class="notice sched-empty">No ${schedConf ? `${esc(confLabel(schedConf))} ` : ""}games were played on ${esc(label)}${state.price !== "all" ? " with these filters" : ""}.</div>`
           : `<div class="sched-list" aria-busy="true" aria-label="Loading results">${'<div class="srow-skel"><i></i><i></i><i></i></div>'.repeat(4)}</div>`;
     } else {
-      const all = byDay.get(schedDay).sort(byPhase);
-      const mine = all.filter((g) => playsIn(g, lead));
+      const dayAll = byDay.get(schedDay).sort(byPhase);
+      const all = dayAll.filter(quickPass);
+      const mine = quick && isNM() ? [] : all.filter((g) => playsIn(g, lead));
       const rest = all.filter((g) => !playsIn(g, lead));
-      const shown = schedAll ? rest : rest.slice(0, SCHED_CAP);
+      const shown = schedAll || (quick && isNM()) ? rest : rest.slice(0, SCHED_CAP);
       const whose = schedTeams.length && state.favs.size ? "Your teams" : schedTeams.length ? listNames(schedTeams.map(shortTeam)) : "Your teams";
       const list = mine.length
         ? `<p class="sched-group">${esc(whose)}</p>${mine.map(schedRowHTML).join("")}<p class="sched-group">All games</p>${shown.map(schedRowHTML).join("")}`
         : shown.map(schedRowHTML).join("");
       const more = rest.length > shown.length
         ? `<button type="button" class="btn btn-ghost sched-more" data-sched-all>Show all ${all.length} games ${(() => { const d = dayLabel(new Date(schedDay), "long"); return d === "Today" || d === "Tomorrow" || d === "Yesterday" ? d.toLowerCase() : `on ${esc(d)}`; })()}</button>` : "";
-      body = `<div class="sched-list">${list}</div>${more}`;
+      const none = !all.length && quick && isNM()
+        ? `<div class="notice sched-empty">No ${esc(QUICK[quick].label === "My Teams" ? "games for your teams" : `${QUICK[quick].label.toLowerCase()} games`)} ${(() => { const d = dayLabel(new Date(schedDay), "long"); return d === "Today" || d === "Tomorrow" ? d.toLowerCase() : `on ${esc(d)}`; })()}. <button type="button" class="inline-link" data-quick="">Show all games</button></div>` : "";
+      body = none || `<div class="sched-list">${list}</div>${more}`;
     }
+    const dayGames = byDay.get(schedDay) || [];
+    if (isNM()) return `${chips}<div class="nm-stick"><div class="sd-wrap"><button type="button" class="sd-arrow sd-prev" data-sd-scroll="-1" aria-label="Show earlier days and results" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Results</button><div class="sched-days" role="group" aria-label="Choose a day">${tabs}</div><button type="button" class="sd-arrow sd-next" data-sd-scroll="1" aria-label="Show later days" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>${quickBarHTML(dayGames)}</div>${body}`;
     return `${chips}<div class="sd-wrap"><button type="button" class="sd-arrow sd-prev" data-sd-scroll="-1" aria-label="Show earlier days and results" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Results</button><div class="sched-days" role="group" aria-label="Choose a day">${tabs}</div><button type="button" class="sd-arrow sd-next" data-sd-scroll="1" aria-label="Show later days" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>${body}`;
   }
 
@@ -2291,6 +2397,7 @@
     });
     renderChips();
     renderStats();
+    mountNM(); syncBottomNav();
     const findEl = document.activeElement?.id === "schedFind" ? document.activeElement : null;
     const caret = findEl ? findEl.selectionStart : 0;
     if (state.view === "home") renderHome();
@@ -2831,6 +2938,15 @@
       </div>`;
     brandModalLeague = g.league;
     openModal(html, `${matchupLabel(g)}: Where to Watch`);
+    // New phone layout: the first "Watch on …" button goes to the top of the card (tap 2 = the stream).
+    if (isNM()) {
+      const first = $("#modalBody .watch .wbtn"), body = $("#modalBody .m-body");
+      if (first && body) {
+        const p = first.cloneNode(true); p.classList.remove("btn-ghost"); p.classList.add("btn-primary", "nm-watch");
+        const back = body.querySelector(":scope > .picker-back");
+        back ? back.after(p) : body.prepend(p);
+      }
+    }
     fx("sequence", $$("#modalBody .verdict, #modalBody .watch"));
     modalKind = null;
     updateBrand();
@@ -3244,7 +3360,7 @@
     if (ev.target.closest("[data-w27-videos]")) return void openW27Videos();
     { const pv = ev.target.closest("[data-w27-play]"); if (pv) return void playW27Video(pv.dataset.w27Play); }
     if (ev.target.closest("[data-w27-close]")) { wnba27BannerHTML.closed = true; ev.target.closest(".w27")?.remove(); return; }
-    const t = ev.target.closest("[data-game],[data-team],[data-league],[data-price],[data-platform],[data-close],[data-scroll],[data-fav],[data-follow],[data-share],[data-retry],[data-anchor],[data-open-free],[data-free-conf],[data-open-row],[data-free-league],[data-region],[data-open-big],[data-open-services],[data-ics],[data-ics-team],[data-svc-clear],[data-sched-day],[data-sched-all],[data-sched-pick],[data-sched-remove],[data-sched-clear],[data-sched-conf-clear]");
+    const t = ev.target.closest("[data-game],[data-team],[data-league],[data-price],[data-platform],[data-close],[data-scroll],[data-fav],[data-follow],[data-share],[data-retry],[data-anchor],[data-open-free],[data-free-conf],[data-quick],[data-bn],[data-nm-jump],[data-open-row],[data-free-league],[data-region],[data-open-big],[data-open-services],[data-ics],[data-ics-team],[data-svc-clear],[data-sched-day],[data-sched-all],[data-sched-pick],[data-sched-remove],[data-sched-clear],[data-sched-conf-clear]");
     if (!t) return;
     if (t.dataset.openServices !== undefined) { ev.preventDefault(); return void openServices(); }
     if (t.dataset.schedDay) {
@@ -3318,6 +3434,9 @@
       return;
     }
     if (t.dataset.region) return void setRegion(t.dataset.region);
+    if (t.dataset.quick !== undefined) { const v = t.dataset.quick; return void setQuick(quick === v ? "" : v); }
+    if (t.dataset.bn) return void bottomNav(t.dataset.bn);
+    if (t.dataset.nmJump) { const j = document.getElementById(t.dataset.nmJump); if (j) j.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); return; }
     if (t.dataset.freeConf !== undefined) { ev.preventDefault(); freeConf = t.dataset.freeConf; freeLeague = "all"; return void openFreePicker(); }
     if (t.dataset.openFree !== undefined) { ev.preventDefault(); return void openFreePicker(); }
     if (t.dataset.openBig !== undefined) { ev.preventDefault(); return void openBigPicker(); }

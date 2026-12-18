@@ -2429,3 +2429,66 @@ button.w27v-row:hover { border-color: color-mix(in srgb, #f97316 55%, transparen
 .m-foot { grid-template-columns: none !important; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 @media (max-width: 640px) { .m-foot { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
 .w27v.w27v-play { padding: 16px 20px 24px; }
+
+/* =====================================================================
+   New phone layout (preview): only with html.nm (set by ?new) on phones.
+   ===================================================================== */
+.nm-nav, .nm-promos, .nm-quick { display: none; }
+@media (max-width: 640px) {
+  html.nm { --ticker-h: 64px; }
+  .nm .event-banner, .nm .ticker, .nm .search-toggle { display: none !important; }
+
+  /* Header: same content, slides away while scrolling down, back on the way up */
+  .nm .masthead { transition: transform .22s ease; will-change: transform; }
+  .nm .masthead.nm-away { transform: translateY(-100%); }
+  .nm .masthead .brand-mark { height: 34px; width: auto; }
+  .nm .masthead .brand-word { height: 26px; width: auto; }
+
+  /* Featured pills instead of the big banner and feature card (those move below the schedule) */
+  .nm .nm-promos { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 6px var(--edge, 16px) 0; }
+  .nm .nm-promos::-webkit-scrollbar { display: none; }
+  .nm-pill { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 1px solid var(--line-strong, var(--line)); background: var(--surface, var(--bg-elev)); color: var(--text); font: 600 13px var(--font-body); white-space: nowrap; text-decoration: none; cursor: pointer; }
+  .nm-pill b { font: 800 10.5px var(--font-body); letter-spacing: .07em; text-transform: uppercase; color: var(--accent); }
+  .nm-pill span { color: var(--accent); font-weight: 700; }
+  .nm #nmPE, .nm #nmW27 { scroll-margin-top: 12px; margin-top: 24px; }
+
+  /* Schedule first: day tabs + quick filters pinned under the header */
+  .nm .nm-sched { margin-top: 0; }
+  .nm .nm-stick { position: sticky; top: var(--nm-top, 0px); z-index: 30; background: var(--bg); border-bottom: 1px solid var(--line); transition: top .22s ease; margin: 0; padding: 0; }
+  .nm .nm-stick .sd-wrap { padding: 0; margin-bottom: 0; }
+  .nm .nm-stick .sched-days { padding-top: 4px; padding-bottom: 2px; }
+  .nm .nm-stick .sched-day { min-height: 44px; padding-top: 3px; padding-bottom: 3px; }
+  .nm #filters { padding-top: 6px; padding-bottom: 6px; }
+  .nm .nm-quick { display: flex; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 4px var(--edge, 16px) 6px; }
+  .nm .nm-quick::-webkit-scrollbar { display: none; }
+  .nm-chip { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 38px; padding: 0 12px; border: 1px solid var(--line-strong, var(--line)); background: var(--surface, var(--bg-elev)); color: var(--text); font: 600 14px var(--font-body); white-space: nowrap; cursor: pointer; }
+  .nm-chip svg { width: 15px; height: 15px; }
+  .nm-chip em { font-style: normal; font-weight: 700; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .nm-chip.nm-live em { color: var(--live); } .nm-chip.nm-free em { color: var(--free); }
+  .nm-chip[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
+  .nm-chip[aria-pressed="true"] em { color: var(--bg); opacity: .8; }
+  .nm-chip:disabled { opacity: .45; cursor: default; }
+  .nm .nm-quick .sched-conf { flex: none; }
+  .nm .nm-quick .sched-conf select { height: 38px; font-size: 14px; padding: 0 32px 0 12px; width: auto; }
+  .nm .nm-quick .sched-conf::after { right: 12px; }
+
+  /* Denser game rows: time | teams + scores | channel + price */
+  .nm .nm-sched .srow { grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; padding: 10px 2px; min-height: 72px; }
+  .nm .nm-sched .srow-ch { grid-column: 3; flex-direction: column; flex-wrap: nowrap; align-items: flex-end; gap: 4px; max-width: 108px; }
+  .nm .nm-sched .srow-ch .ptag { order: 1; max-width: 108px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nm .nm-sched .srow-ch .ptag ~ .ptag { display: none; }
+  .nm .nm-sched .srow-ch .access { order: 2; }
+  .nm .nm-sched .srow-match { gap: 4px; }
+
+  /* Game card: Watch button first */
+  .nm .nm-watch { display: flex; width: 100%; justify-content: center; min-height: 52px; margin: 0 0 14px; font-size: 16px; }
+
+  /* Bottom bar */
+  .nm .nm-nav { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; height: calc(64px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: var(--surface, var(--bg-elev)); border-top: 1px solid var(--line); }
+  .nm-bn { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 0; background: none; color: var(--muted); font: 600 11px var(--font-body); cursor: pointer; }
+  .nm-bn svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .nm-bn[aria-current="page"] { color: var(--accent); }
+  .nm-bn[aria-current="page"]::before { content: ""; position: absolute; top: 0; left: 28%; right: 28%; height: 3px; background: var(--accent); }
+  .nm-count { position: absolute; top: 7px; left: calc(50% + 6px); min-width: 17px; padding: 1px 4px; border-radius: 9px; background: var(--live); color: #fff; font: 800 10px/1.4 var(--font-body); text-align: center; }
+  .nm .to-top, .nm .back-top { bottom: calc(80px + env(safe-area-inset-bottom)) !important; }
+}
