@@ -2524,7 +2524,7 @@
     const n = countWatchable(state.mine);
     return `<div class="m-hero picker-hero svc-hero">
         <p class="kicker">My Viewing Options</p>
-        <h2 class="m-title" id="modalTitle" style="text-align:left">See the games you can watch with the services you already have.</h2>
+        <h2 class="m-title" id="modalTitle">See the games you can watch with the services you already have.</h2>
         <p class="picker-dek">Tick the TV and streaming services you already have, and The Tip-Off will show the games you can watch without paying for anything new. Free streams like YouTube are always included. Your picks are saved on this device only.</p>
       </div>
       <form class="m-body picker-body" id="svcForm">
@@ -2674,10 +2674,11 @@
         </div>` : "";
     const fullDay = (d) => d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
     const days = [...byDay].map(([k, list]) => `<h3>${esc(["Today", "Tomorrow"].includes(dayLabel(new Date(k))) ? `${dayLabel(new Date(k))} · ${fullDay(new Date(k))}` : fullDay(new Date(k)))} <span class="picker-count">${plural(list.length, "game")}</span></h3>
-        <div class="sched">${list.map(schedItemHTML).join("")}</div>`).join("");
+        <div class="sched">${list.map((g) => schedItemHTML(g, { dayed: true })).join("")}</div>`).join("");
     return `<div class="m-hero picker-hero">
-        <h2 class="m-title" id="modalTitle" style="text-align:left">Free to Watch</h2>
+        <h2 class="m-title" id="modalTitle">Free to Watch</h2>
         <p class="picker-dek">Discover games you can watch for free over the next ${DAYS_AHEAD} days, from today's matchups to upcoming games. No subscription required, just free streams or over-the-air broadcast channels.</p>
+        <p class="picker-dek picker-tz">Times in ${esc(tzName())}.</p>
         ${chips}
       </div>
       <div class="m-body picker-body">${games.length ? days : `<div class="notice" style="margin:0">No free games in the next ${DAYS_AHEAD} days right now. Check back soon, since channels are added closer to game day.</div>`}
@@ -2718,7 +2719,7 @@
     const days = [...byDay].map(([k, list]) => `<h3>${esc(["Today", "Tomorrow"].includes(dayLabel(new Date(k))) ? `${dayLabel(new Date(k))} · ${fullDay(new Date(k))}` : fullDay(new Date(k)))} <span class="picker-count">${plural(list.length, "game")}</span></h3>
         <div class="sched">${list.map((g) => schedItemHTML(g, { tag: true })).join("")}</div>`).join("");
     return `<div class="m-hero picker-hero big-hero">
-        <h2 class="m-title" id="modalTitle" style="text-align:left">Must-Watch Games</h2>
+        <h2 class="m-title" id="modalTitle">Must-Watch Games</h2>
         <p class="picker-dek">Your guide to the biggest games over the next 10 days, featuring Top 25 showdowns, marquee events, and nationally televised games featuring ranked teams. Catch the best teams and biggest stars, with each day's games listed by tip-off time.</p>
         <p class="picker-dek picker-tz">Times in ${esc(tzName())}.</p>
       </div>
@@ -2738,9 +2739,9 @@
       byDay.get(k).push(g);
     }
     const days = [...byDay].map(([k, list]) => `<h3>${k === "tba" ? "Dates to be announced" : esc(dayLabel(new Date(k), "long"))} <span class="picker-count">${plural(list.length, "game")}</span></h3>
-        <div class="sched">${list.map(schedItemHTML).join("")}</div>`).join("");
+        <div class="sched">${list.map((g) => schedItemHTML(g, { dayed: true })).join("")}</div>`).join("");
     return `<div class="m-hero picker-hero row-hero"${row.color ? ` style="--c:${row.color}"` : ""}>
-        <h2 class="m-title" id="modalTitle" style="text-align:left">${esc(row.title)}</h2>
+        <h2 class="m-title" id="modalTitle">${esc(row.title)}</h2>
         <p class="picker-dek">${plural(row.games.length, "game")}${row.sub ? ` · ${esc(row.sub)}` : ""}. Times in ${esc(tzName())}.</p>
       </div>
       <div class="m-body picker-body">${days}
@@ -2974,7 +2975,7 @@
     } catch { return "your time zone"; }
   }
 
-  function schedItemHTML(g, { tag = false } = {}) {
+  function schedItemHTML(g, { tag = false, dayed = false } = {}) {
     gameById.set(g.id, g);
     const rk = (x) => (x.rank ? `<span class="rk">${x.rank}</span>` : "");
     const tier = tag ? bigTier(g) : null;
@@ -2993,7 +2994,7 @@
     </button>`;
     }
     return `<button type="button" class="sched-item" data-game="${esc(g.id)}">
-      <div class="d"><b>${esc(dateStr)}</b>${esc(timeLabel(g))}</div>
+      <div class="d">${dayed && !g.tba ? `<b>${esc(timeLabel(g).replace(/\s+[A-Z]{2,5}$/, ""))}</b>` : `<b>${esc(dateStr)}</b>${esc(timeLabel(g))}`}</div>
       <div class="o"><span>${opp}${tier && tier.id !== "event" ? ` <span class="big-tag ${tier.id}">${esc(tier.label)}</span>` : ""}</span>${showcaseName(g) ? `<span>${eventTag(g)}</span>` : ""}${res}<div class="platform-row">${badge}${platformTags(g.platforms, 4)}</div></div>
     </button>`;
   }

@@ -2398,3 +2398,11 @@ button.w27v-row:hover { border-color: color-mix(in srgb, #f97316 55%, transparen
   .sched-cf { flex: 1 1 100%; }
   .sched-cf .sched-conf { flex: 1 1 auto; }
 }
+
+/* Picker cards (Free to Watch, Must-Watch, rows, My Viewing Options): centred header, balanced lines, even rhythm */
+.m-hero.picker-hero { align-items: center; text-align: center; gap: 16px; padding: 36px 56px 32px; }
+.picker-hero .m-title { text-wrap: balance; max-width: 22ch; }
+.picker-hero .picker-dek { margin-inline: auto; max-width: 52ch; text-wrap: balance; }
+.picker-hero .picker-dek.picker-tz { margin-top: -8px !important; }
+.picker-hero .picker-chips { justify-content: center; }
+@media (max-width: 640px) { .m-hero.picker-hero { padding: 32px 20px 28px; } .picker-hero .m-title { padding-inline: 40px; max-width: none; } }
