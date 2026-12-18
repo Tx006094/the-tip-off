@@ -1339,7 +1339,7 @@
     if (!college.length || !CONFERENCES.length) return "";
     const count = (id) => college.filter((g) => inConf(g, id)).length;
     const confs = CONFERENCES.map((c) => ({ ...c, n: count(c.id) })).filter((c) => c.n || c.id === schedConf);
-    const opt = (value, label, n) => `<option value="${esc(value)}"${value === schedConf ? " selected" : ""}>${esc(label)}${n != null ? ` (${n})` : ""}</option>`;
+    const opt = (value, label, n) => `<option value="${esc(value)}"${value === schedConf ? " selected" : ""}>${esc(label)}</option>`;
     return `<label class="sched-conf">
         <span class="sr-only">Filter the schedule by conference</span>
         <select id="schedConf">
