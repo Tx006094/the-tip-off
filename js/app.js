@@ -2676,8 +2676,8 @@
     const days = [...byDay].map(([k, list]) => `<h3>${esc(["Today", "Tomorrow"].includes(dayLabel(new Date(k))) ? `${dayLabel(new Date(k))} · ${fullDay(new Date(k))}` : fullDay(new Date(k)))} <span class="picker-count">${plural(list.length, "game")}</span></h3>
         <div class="sched">${list.map(schedItemHTML).join("")}</div>`).join("");
     return `<div class="m-hero picker-hero">
-        <h2 class="m-title" id="modalTitle" style="text-align:left">${plural(all.length, "free game")}</h2>
-        <p class="picker-dek">No subscription needed. These games are on free streams or broadcast channels you can watch with an antenna. Times in ${esc(tzName())}.</p>
+        <h2 class="m-title" id="modalTitle" style="text-align:left">Free to Watch</h2>
+        <p class="picker-dek">Discover games you can watch for free over the next ${DAYS_AHEAD} days, from today's matchups to upcoming games. No subscription required, just free streams or over-the-air broadcast channels.</p>
         ${chips}
       </div>
       <div class="m-body picker-body">${games.length ? days : `<div class="notice" style="margin:0">No free games in the next ${DAYS_AHEAD} days right now. Check back soon, since channels are added closer to game day.</div>`}
