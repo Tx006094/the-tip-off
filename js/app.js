@@ -1064,10 +1064,15 @@
   }
   function quickBarHTML(dayGames) {
     const chip = (id) => {
+      if (id === "mine" && !state.favs.size) return `<a class="nm-chip nm-mine" href="#teams"><span aria-hidden="true">★</span> My Teams</a>`;
       const n = dayGames.filter(QUICK[id].test).length, on = quick === id;
       return `<button type="button" class="nm-chip nm-${id}" data-quick="${id}" aria-pressed="${on}"${!n && !on ? " disabled" : ""}>${id === "mine" ? '<span aria-hidden="true">★</span> ' : ""}${QUICK[id].label} <em>${n}</em></button>`;
     };
     return `<div class="nm-quick" role="group" aria-label="Quick filters">${["live", "free", "top25", "mine"].map(chip).join("")}${confSelectHTML()}<button type="button" class="nm-chip" data-share-open>${ICON.share}Share</button></div>`;
+  }
+  function nmTzHTML() {
+    const t = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    return `<p class="nm-tz">Times in ${esc(tzName())} · Updated ${esc(t)}</p>`;
   }
   function nmPromosHTML(w27, pe) {
     const pill = (attrs, k, t) => `<button type="button" class="nm-pill" ${attrs}><b>${k}</b>${t} <span aria-hidden="true">›</span></button>`;
@@ -1086,6 +1091,9 @@
     }
     const live = state.games.filter((g) => g.state === "in").length;
     const c = nav.querySelector(".nm-count"); if (c) { c.textContent = live; c.hidden = !live; }
+    const lb = nav.querySelector('[data-bn="live"]'); if (lb) lb.setAttribute("aria-label", live ? `Live, ${live} ${live === 1 ? "game" : "games"} on now` : "Live, no games on now");
+    const mb = nav.querySelector('[data-bn="more"]');
+    if (mb) { const away = /^#(teams|platforms|team\/)/.test(location.hash); away ? mb.setAttribute("aria-current", "page") : mb.removeAttribute("aria-current"); }
   }
   function goSchedule() {
     const s = $("#schedule"); if (!s) return;
@@ -1093,6 +1101,8 @@
     window.scrollTo({ top: Math.max(0, top), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }
   function bottomNav(id) {
+    if (id === "more") { toggleMore(); return; }
+    toggleMore(false);
     if (id === "search") { $(".masthead")?.classList.remove("nm-away"); $("[data-search-open]")?.click(); return; }
     if (id === "mine" && !state.favs.size) { location.hash = "#teams"; return; }
     const onHome = (location.hash || "#home").startsWith("#home") || location.hash === "";
@@ -1101,6 +1111,18 @@
     if (!onHome) { quick = v; try { v ? localStorage.setItem("fc-quick", v) : localStorage.removeItem("fc-quick"); } catch { /* */ } location.hash = "#home"; setTimeout(goSchedule, 350); return; }
     setQuick(quick === v && v ? "" : v);
     goSchedule();
+  }
+  function toggleMore(force) {
+    const m = $("#nmMore"), b = $("[data-bn='more']"); if (!m || !b) return;
+    const open = force ?? m.hidden;
+    m.hidden = !open; b.setAttribute("aria-expanded", String(open));
+    if (open) m.querySelector("a")?.focus({ preventScroll: true });
+  }
+  function nmEdges(row) {
+    if (!row) return;
+    const set = () => { row.classList.toggle("at-start", row.scrollLeft <= 2); row.classList.toggle("at-end", row.scrollLeft + row.clientWidth >= row.scrollWidth - 2); };
+    if (!row.dataset.edges) { row.dataset.edges = "1"; row.addEventListener("scroll", set, { passive: true }); }
+    set();
   }
   function mountNM() {
     if (!document.documentElement.classList.contains("nm") || $("#nmNav")) return;
@@ -1111,8 +1133,18 @@
       ${item("live", "Live", '<circle cx="12" cy="12" r="3"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7"/>', '<span class="nm-count" hidden></span>')}
       ${item("free", "Free", '<path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/>')}
       ${item("mine", "My Teams", '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/>')}
-      ${item("search", "Search", '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>')}
-    </nav>`);
+      <button type="button" class="nm-bn" data-bn="more" aria-expanded="false" aria-controls="nmMore">${icon('<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>')}<span>More</span></button>
+    </nav>
+    <div class="nm-more" id="nmMore" hidden>
+      <a href="#teams" data-more-link>All teams</a>
+      <a href="#platforms" data-more-link>Platforms</a>
+      <a href="/watch" data-more-link>Podcast</a>
+      <a href="/draft-lottery" data-more-link>2027 Draft</a>
+      <button type="button" data-bn="search">Search</button>
+    </div>`);
+    document.addEventListener("click", (e) => { if (!$("#nmMore").hidden && !e.target.closest("#nmMore, [data-bn='more']")) toggleMore(false); if (e.target.closest("[data-more-link]")) toggleMore(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#nmMore").hidden) { toggleMore(false); $("[data-bn='more']").focus(); } });
+    addEventListener("hashchange", syncBottomNav);
     // Header slides away while scrolling down and comes back on the way up; the day tabs pin under it.
     const mh = $(".masthead");
     let lastY = scrollY, ticking = false;
@@ -1123,7 +1155,7 @@
         ticking = false;
         if (!isNM()) { mh.classList.remove("nm-away"); return; }
         const y = scrollY, d = y - lastY;
-        if (Math.abs(d) > 6) { mh.classList.toggle("nm-away", d > 0 && y > mh.offsetHeight + 40); lastY = y; setTop(); }
+        if (Math.abs(d) > 6) { mh.classList.toggle("nm-away", d > 0 && y > mh.offsetHeight + 40 && !mh.classList.contains("searching")); lastY = y; setTop(); }
       });
     }, { passive: true });
     new ResizeObserver(setTop).observe(mh);
@@ -1928,7 +1960,7 @@
       body = none || `<div class="sched-list">${list}</div>${more}`;
     }
     const dayGames = byDay.get(schedDay) || [];
-    if (isNM()) return `${chips}<div class="nm-stick"><div class="sd-wrap"><button type="button" class="sd-arrow sd-prev" data-sd-scroll="-1" aria-label="Show earlier days and results" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Results</button><div class="sched-days" role="group" aria-label="Choose a day">${tabs}</div><button type="button" class="sd-arrow sd-next" data-sd-scroll="1" aria-label="Show later days" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>${quickBarHTML(dayGames)}</div>${body}`;
+    if (isNM()) return `${chips}<div class="nm-stick"><div class="sd-wrap"><button type="button" class="sd-arrow sd-prev" data-sd-scroll="-1" aria-label="Show earlier days and results" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Results</button><div class="sched-days" role="group" aria-label="Choose a day">${tabs}</div><button type="button" class="sd-arrow sd-next" data-sd-scroll="1" aria-label="Show later days" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>${quickBarHTML(dayGames)}</div>${nmTzHTML()}${body}`;
     return `${chips}<div class="sd-wrap"><button type="button" class="sd-arrow sd-prev" data-sd-scroll="-1" aria-label="Show earlier days and results" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Results</button><div class="sched-days" role="group" aria-label="Choose a day">${tabs}</div><button type="button" class="sd-arrow sd-next" data-sd-scroll="1" aria-label="Show later days" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>${body}`;
   }
 
@@ -1965,6 +1997,7 @@
     if (!el) return render();
     el.innerHTML = schedBodyHTML();
     alignStrip();
+    if (isNM()) { nmEdges($(".nm-quick")); }
     refreshTeamsRow();
     if (focusSel) $(focusSel)?.focus({ preventScroll: true });
   }
@@ -2398,6 +2431,7 @@
     renderChips();
     renderStats();
     mountNM(); syncBottomNav();
+    if (isNM()) requestAnimationFrame(() => { nmEdges($(".nm-quick")); nmEdges($(".nm-promos")); });
     const findEl = document.activeElement?.id === "schedFind" ? document.activeElement : null;
     const caret = findEl ? findEl.selectionStart : 0;
     if (state.view === "home") renderHome();
@@ -3498,6 +3532,7 @@
 
   // Phones: the search button opens the search box across the header row (CSS hides it otherwise).
   function openSearch() {
+    $("#topbar").classList.remove("nm-away");
     $("#topbar").classList.add("searching");
     $("[data-search-open]").setAttribute("aria-expanded", "true");
     $("#search").focus();
