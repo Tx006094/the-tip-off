@@ -2406,3 +2406,26 @@ button.w27v-row:hover { border-color: color-mix(in srgb, #f97316 55%, transparen
 .picker-hero .picker-dek.picker-tz { margin-top: -8px !important; }
 .picker-hero .picker-chips { justify-content: center; }
 @media (max-width: 640px) { .m-hero.picker-hero { padding: 32px 20px 28px; } .picker-hero .m-title { padding-inline: 40px; max-width: none; } }
+
+/* ---- Pop-up cards: one header standard (centred, balanced lines, 16px title→intro, clear of the ×) ---- */
+.w27v:not(.w27v-play) { padding: 32px 20px 24px; }
+.w27v-title, .sh-title, .qr-title { text-wrap: balance; padding-inline: 40px; }
+.w27v-sub, .sh-sub, .qr-sub, .m-when { text-wrap: balance; max-width: 52ch; margin-inline: auto; }
+.w27v:not(.w27v-play) .w27v-title { margin: 0; }
+.w27v:not(.w27v-play) .w27v-sub { margin-top: 16px; margin-bottom: 24px; }
+.w27v-play .w27v-title { margin-top: 8px; }
+.w27v-play .w27v-sub { margin-top: 12px; }
+.sh { padding-top: 32px; }
+.sh-sub { margin-top: 2px; }
+.qr-wrap { padding-top: 32px; }
+.qr-sub { margin: 16px auto 24px; }
+/* Player card: readable streak line, full-size button, time zone */
+.pcb-streak { color: rgba(255, 255, 255, .92); }
+.pc-next.pcn .btn { min-height: 48px; }
+/* Team card: time zone note; opponent names wrap instead of being cut off */
+.ts-tz { margin: 12px 0 0; text-align: center; color: var(--muted); font-size: 13px; }
+.tsb-row .ts-op b { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; }
+/* Game card footer: equal columns on laptops (no zero-width buttons), two columns on phones */
+.m-foot { grid-template-columns: none !important; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+@media (max-width: 640px) { .m-foot { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+.w27v.w27v-play { padding: 16px 20px 24px; }

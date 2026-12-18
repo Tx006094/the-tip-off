@@ -648,7 +648,7 @@
     if (g) {
       gameById.set(g.id, g);
       const home = `${g.league}:${g.home?.id}` === p.team, opp = home ? g.away : g.home;
-      const when = g.state === "in" ? "Live now" : `${dayLabel(g.date)} · ${clock(g)}`;
+      const when = g.state === "in" ? "Live now" : `${dayLabel(g.date)} · ${timeLabel(g)}`;
       const ch = g.platforms.length ? g.platforms.slice(0, 2).map((x) => x.name).join(", ") : "Channel TBA";
       const me = home ? g.home : g.away;
       const side = (t) => `<span class="pcn-team">${logoHTML(t, { size: 44 })}<b>${esc(t?.short || t?.name || "")}</b></span>`;
@@ -2960,6 +2960,7 @@
     void n;
     html += `<div class="ts-tabs" role="tablist">${[["up", "Upcoming"], ["past", "Results"], ["all", "All"]].map(([v, l]) =>
       `<button type="button" role="tab" data-ts-view="${v}" aria-selected="${v === first}">${l}</button>`).join("")}</div>
+      <p class="ts-tz">Times in ${esc(tzName())}.</p>
       <div class="ts-list" id="tsList">${views[first]}</div>`;
     const calGames = future.filter(canCalendar);
     if (calGames.length) html += `<div class="ts-cal"><button type="button" class="linkbtn" data-ics-team="${esc(key)}">${ICON.cal}Add ${calGames.length === 1 ? "this game" : `all ${calGames.length} games`} to my calendar</button></div>`;
