@@ -2510,3 +2510,11 @@ button.w27v-row:hover { border-color: color-mix(in srgb, #f97316 55%, transparen
 @media (max-width: 640px) and (prefers-reduced-motion: reduce) {
   .nm .masthead, .nm .nm-stick { transition: none !important; }
 }
+/* New phone layout: featured banners on their own pages */
+@media (max-width: 640px) {
+  .nm .nm-back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 4px 0 8px; padding: 0 4px; color: var(--text); font: 600 15px var(--font-body); text-decoration: none; }
+  .nm .nm-back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .nm .nm-feature .w27-x { display: none; }
+  .nm .nm-feature > * { margin-top: 0; }
+  .nm #view-feature { padding-bottom: 24px; }
+}
