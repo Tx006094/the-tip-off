@@ -1306,7 +1306,15 @@
         refreshSchedule();
       }
       renderTicker();
+      refreshPE();
     });
+  }
+  // Swap in a fresh Players Era card (home or its own page) so yesterday's finals show once loaded.
+  function refreshPE() {
+    const card = document.querySelector("article.pe");
+    if (!card) return;
+    const html = playersEraHTML();
+    if (html) card.outerHTML = html;
   }
   // ---------- Earlier results: the 6 days before yesterday, each loaded only when its tab is tapped ----------
   const PAST_DAYS = 7;                 // yesterday + 6 more
@@ -2120,7 +2128,9 @@
   const PE_START = Date.parse("2026-12-18T12:00:00Z");
   let peOpen = (() => { try { return sessionStorage.getItem("peOpen") === "1"; } catch { return false; } })();
   function playersEraGames() {
-    return state.games.filter((g) => g.league === "ncaa" && g.away && /Players Era/i.test(g.note || "")
+    // Today onward comes from the main load; yesterday's finals come from the "Yesterday" tab's load.
+    const all = [...new Map([...(lastNight || []), ...state.games].map((g) => [g.id, g])).values()];
+    return all.filter((g) => g.league === "ncaa" && g.away && /Players Era/i.test(g.note || "")
       && g.date >= Date.parse("2026-12-19T06:00:00Z") && g.date < Date.parse("2026-12-21T12:00:00Z")).sort((a, b) => a.date - b.date);
   }
   function playersEraHTML() {
@@ -2147,11 +2157,12 @@
     for (const g of games) { const k = dayKey(g.date); if (!byDay.has(k)) byDay.set(k, []); byDay.get(k).push(g); }
     const ch = (g) => (g.platforms[0] ? esc(g.platforms[0].name) : "TBA");
     const when = (g) => g.state === "in" ? `<span class="live-badge">LIVE</span>` : g.state === "post" ? "Final" : esc(timeLabel(g).replace(/\s+[A-Z]{2,5}$/, ""));
-    const score = (g, t) => (g.state !== "pre" && t.score != null && t.score !== "" ? ` <b class="pe-sc">${esc(t.score)}</b>` : "");
+    const score = (g, t) => (g.state !== "pre" && t.score != null && t.score !== "" ? ` <b class="pe-sc">${esc(t.score)}</b>${g.state === "post" && t.winner ? '<span class="sr-only">, winner</span>' : ""}` : "");
+    const side = (g, t, o) => `class="nm${g.state === "post" && o.winner ? " pe-lost" : ""}"`;
     const days = [...byDay].map(([k, list]) => `<div class="pe-day"><h3>${esc(new Date(k).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" }))}</h3>
-        ${list.map((g) => `<button type="button" class="pe-game" data-game="${esc(g.id)}" aria-label="${esc(g.away.short)} vs. ${esc(g.home.short)}, ${esc(timeLabel(g))}, ${ch(g)}">
+        ${list.map((g) => `<button type="button" class="pe-game${g.state === "post" ? " is-final" : ""}" data-game="${esc(g.id)}" aria-label="${esc(g.away.short)} ${g.state === "post" ? esc(g.away.score) + " " : ""}vs. ${esc(g.home.short)}${g.state === "post" ? " " + esc(g.home.score) + ", final" : `, ${esc(timeLabel(g))}`}, ${ch(g)}">
           <span class="pe-time">${when(g)}</span>
-          <span class="pe-match">${tile(g.away)}<span class="nm">${ab(g.away)}${score(g, g.away)}</span><span class="vs">vs.</span>${tile(g.home)}<span class="nm">${ab(g.home)}${score(g, g.home)}</span></span>
+          <span class="pe-match">${tile(g.away)}<span ${side(g, g.away, g.home)}>${ab(g.away)}${score(g, g.away)}</span><span class="vs">vs.</span>${tile(g.home)}<span ${side(g, g.home, g.away)}>${ab(g.home)}${score(g, g.home)}</span></span>
           <span class="pe-ch">${ch(g)}</span></button>`).join("")}</div>`).join("");
     const next = games.find((g) => g.state !== "post") || games[0];
     return `<article class="pe${peOpen ? " is-open" : ""}" aria-labelledby="peTitle">
@@ -2360,6 +2371,7 @@
     const html = f ? f.html() : "";
     el.innerHTML = `${back}${html ? `<div class="nm-feature nm-feature-${esc(featurePage)}">${html}</div>`
       : `<div class="notice">This feature isn't running right now. <a class="inline-link" href="#home">See today's games</a></div>`}`;
+    if (featurePage === "players-era") loadLastNight();
   }
   function renderTeams() {
     const el = $("#view-teams");

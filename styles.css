@@ -2278,6 +2278,8 @@ button.w27v-row:hover { border-color: color-mix(in srgb, #f97316 55%, transparen
 .pe-match .vs { color: #a9a9b2; font-weight: 500; }
 .pe-match .nm { white-space: nowrap; }
 .pe-sc { margin-left: 2px; }
+.pe-match .pe-lost { color: #a9a9b2; font-weight: 500; }
+.pe-game.is-final .pe-time { color: #a9a9b2; }
 .pe-ch { font: 700 12px var(--font-body); padding: 4px 8px; background: rgba(255,255,255,.1); white-space: nowrap; }
 .pe-foot { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 .pe .btn { min-height: 44px; padding: 0 20px; justify-content: center; }
@@ -2293,6 +2295,8 @@ button.w27v-row:hover { border-color: color-mix(in srgb, #f97316 55%, transparen
   .pe-tile-lg img, .pe-tile-lg .mono { width: 48px !important; height: 48px !important; }
   .pe-days { grid-template-columns: 1fr; }
   .pe-game { grid-template-columns: 64px minmax(0, 1fr) auto; }
+  .pe-game.is-final { grid-template-columns: 64px minmax(0, 1fr); }
+  .pe-game.is-final .pe-ch { display: none; }
   .pe-more { display: inline-flex !important; width: 100%; background: #fff !important; color: #16161a !important; border-color: #fff !important; }
   .pe:not(.is-open) .pe-days, .pe:not(.is-open) .pe-foot { display: none; }
   .pe.is-open .pe-days { animation: peIn .2s ease-out; }
