@@ -1,0 +1,262 @@
+/* =====================================================================
+   The Tip-Off app design system (phones, new layout only: html.nm)
+
+   1. TOKENS      every colour, corner, space, shadow and speed used below
+   2. MATERIALS   glass = navigation and controls; card = content; row = lists
+   3. SCREENS     where things sit; no new colours, corners or speeds here
+
+   Rule: glass is for things you tap to move around. Games, scores, prices
+   and text always sit on a solid surface. See docs/app-design-system.md.
+   ===================================================================== */
+
+/* ---------- 1. TOKENS ---------- */
+html.nm {
+  --r-s: 8px;  --r-m: 12px;  --r-l: 18px;  --r-sheet: 28px;  --r-full: 999px;
+  --s-1: 4px;  --s-2: 8px;   --s-3: 12px;  --s-4: 16px;  --s-5: 24px;  --s-6: 32px;
+  --tap: 44px;
+  --fast: .16s;  --smooth: .3s;  --spring: cubic-bezier(.32, .72, 0, 1);
+  --glass: rgba(24, 24, 28, .76);
+  --glass-bar: rgba(10, 10, 12, .8);
+  --glass-solid: #1b1b20;
+  --glass-edge: rgba(255, 255, 255, .16);
+  --glass-shine: inset 0 1px 0 rgba(255, 255, 255, .12);
+  --glass-shadow: 0 8px 28px rgba(0, 0, 0, .5);
+  --glass-blur: blur(22px) saturate(180%);
+  --fill: rgba(255, 255, 255, .1);
+  --fill-on: #f5f5f7;  --fill-on-text: #16161a;
+  --accent-ink: #ff8a52;
+  --accent-tint: rgba(255, 122, 61, .18);
+}
+html.nm[data-theme="light"] {
+  --glass: rgba(255, 255, 255, .76);
+  --glass-bar: rgba(246, 245, 242, .82);
+  --glass-solid: #ffffff;
+  --glass-edge: rgba(0, 0, 0, .1);
+  --glass-shine: inset 0 1px 0 rgba(255, 255, 255, .9);
+  --glass-shadow: 0 8px 28px rgba(22, 22, 26, .16);
+  --fill: rgba(22, 22, 26, .07);
+  --fill-on: #16161a;  --fill-on-text: #ffffff;
+  --accent-ink: #ad3506;
+  --accent-tint: rgba(226, 71, 10, .12);
+}
+/* Clear settings: solid panels for people who turn see-through effects off or contrast up */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  html.nm, html.nm[data-theme="light"] { --glass: var(--glass-solid); --glass-bar: var(--bg); --glass-blur: none; --glass-edge: var(--line-strong); }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html.nm, html.nm[data-theme="light"] { --glass: var(--glass-solid); --glass-bar: var(--bg); }
+}
+
+/* ---------- Base layout (from the first ?new version) ---------- */
+@media (max-width: 640px) {
+  html.nm { --ticker-h: 64px; }
+  .nm .event-banner, .nm .ticker, .nm .masthead .tabs { display: none !important; }
+  html.nm { scroll-padding-top: calc(var(--nm-top, 0px) + 120px); scroll-padding-bottom: 84px; }
+
+  /* Header: same content, slides away while scrolling down, back on the way up */
+  .nm .masthead { transition: transform .22s ease; will-change: transform; }
+  .nm .masthead.nm-away { transform: translateY(-100%); }
+  .nm .masthead .brand-mark { height: 34px; width: auto; }
+  .nm .masthead .brand-word { height: 26px; width: auto; }
+
+  /* Schedule first: day tabs + quick filters pinned under the header */
+  .nm .nm-sched { margin-top: 0; }
+  .nm .nm-stick { position: sticky; top: var(--nm-top, 0px); z-index: 30; background: var(--bg); border-bottom: 1px solid var(--line); transition: top .22s ease; margin: 0; padding: 0; }
+  .nm .nm-stick .sd-wrap { padding: 0; margin-bottom: 0; }
+  .nm .nm-stick .sched-days { padding-top: 4px; padding-bottom: 2px; }
+  .nm .nm-stick .sched-day { min-height: 44px; padding-top: 3px; padding-bottom: 3px; }
+  .nm .nm-stick .sd-arrow { top: 4px; bottom: 2px; }
+  .nm .nm-quick { display: flex; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 4px var(--edge, 16px) 6px; }
+  .nm .nm-quick::-webkit-scrollbar { display: none; }
+  .nm-chip { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 44px; padding: 0 14px; text-decoration: none; border: 1px solid var(--line-strong, var(--line)); background: var(--surface, var(--bg-elev)); color: var(--text); font: 600 14px var(--font-body); white-space: nowrap; cursor: pointer; }
+  .nm-chip svg { width: 15px; height: 15px; }
+  .nm-chip em { font-style: normal; font-weight: 700; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .nm-chip.nm-live em { color: var(--live); } .nm-chip.nm-free em { color: var(--free); }
+  .nm-chip[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
+  .nm-chip[aria-pressed="true"] em { color: var(--bg); opacity: .8; }
+  .nm-chip:disabled { opacity: .45; cursor: default; }
+  .nm .nm-quick .sched-conf { flex: none; }
+  .nm .nm-quick .sched-conf select { height: 44px; font-size: 14px; padding: 0 32px 0 12px; width: auto; }
+  .nm .nm-quick .sched-conf::after { right: 12px; }
+
+  /* Denser game rows: time | teams + scores | channel + price */
+  .nm .nm-sched .srow { grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; padding: 10px 2px; min-height: 72px; }
+  .nm .nm-sched .srow-ch { grid-column: 3; flex-direction: column; flex-wrap: nowrap; align-items: flex-end; gap: 4px; max-width: 108px; }
+  .nm .nm-sched .srow-ch .ptag { order: 1; max-width: 108px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nm .nm-sched .srow-ch .ptag ~ .ptag { display: none; }
+  .nm .nm-sched .srow-ch .access { order: 2; }
+  .nm .nm-sched .srow-match { gap: 4px; }
+
+  /* Game card: Watch button first */
+  .nm .nm-watch { display: flex; width: 100%; justify-content: center; min-height: 52px; margin: 0 0 14px; font-size: 16px; }
+
+  /* Bottom bar */
+  .nm .nm-nav { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; height: calc(64px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: var(--surface, var(--bg-elev)); border-top: 1px solid var(--line); }
+  .nm-bn { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 0; background: none; color: var(--muted); font: 600 12px var(--font-body); cursor: pointer; }
+  .nm-bn svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .nm-bn[aria-current="page"] { color: var(--accent); }
+  .nm-bn[aria-current="page"]::before { content: ""; position: absolute; top: 0; left: 28%; right: 28%; height: 3px; background: var(--accent); }
+  .nm-count { position: absolute; top: 7px; left: calc(50% + 6px); min-width: 17px; padding: 1px 4px; border-radius: 9px; background: var(--live); color: #fff; font: 800 10px/1.4 var(--font-body); text-align: center; }
+  .nm .to-top, .nm .back-top { bottom: calc(80px + env(safe-area-inset-bottom)) !important; }
+}
+
+@media (max-width: 640px) {
+  /* Time zone + last update, just under the pinned bar */
+  .nm .nm-tz { margin: 0; padding: 8px calc(var(--edge, 16px) + 2px) 2px; font: 500 12px var(--font-body); color: var(--muted); }
+  /* A soft fade shows a row scrolls sideways; it goes once you reach the end */
+  .nm .nm-quick:not(.at-end) { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); }
+  .nm .nm-quick.at-end:not(.at-start) { -webkit-mask-image: linear-gradient(90deg, transparent, #000 44px); mask-image: linear-gradient(90deg, transparent, #000 44px); }
+}
+@media (max-width: 640px) and (prefers-reduced-motion: reduce) {
+  .nm .masthead, .nm .nm-stick { transition: none !important; }
+}
+/* New phone layout: featured banners on their own pages */
+@media (max-width: 640px) {
+  .nm .nm-back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 4px 0 8px; padding: 0 4px; color: var(--text); font: 600 15px var(--font-body); text-decoration: none; }
+  .nm .nm-back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .nm .nm-feature .w27-x { display: none; }
+  .nm .nm-feature > * { margin-top: 0; }
+  .nm #view-feature { padding-bottom: 24px; }
+}
+
+/* New phone layout, step 1: league picker in the header, one promotion in the list, More page */
+@media (max-width: 640px) {
+  .nm #filters, .nm .masthead .theme-toggle, .nm .masthead .search-toggle, .nm .to-top, .nm .back-top { display: none !important; }
+  .nm .masthead .bar { min-height: 56px; }
+  .nm .nm-league { display: block; position: relative; margin-left: auto; min-width: 0; }
+  .nm .nm-league[hidden], .nm .masthead.searching .nm-league { display: none; }
+  .nm .nm-league select { appearance: none; -webkit-appearance: none; max-width: 190px; height: 44px; padding: 0 34px 0 14px; border: 1px solid var(--line-strong); border-radius: 0; background: var(--surface); color: var(--text); font: 600 16px var(--font-body); text-overflow: ellipsis; cursor: pointer; }
+  .nm .nm-league::after { content: ""; position: absolute; right: 14px; top: 16px; width: 8px; height: 8px; border-right: 2px solid var(--text); border-bottom: 2px solid var(--text); transform: rotate(45deg); pointer-events: none; }
+  .nm .nm-promo { display: flex; align-items: stretch; margin: 12px 0; border: 1px solid var(--line-strong); background: var(--surface); }
+  .nm .nm-promo a { flex: 1; padding: 12px 14px; color: var(--text); font: 700 15px/1.35 var(--font-body); text-decoration: none; }
+  .nm .nm-promo small { display: block; color: var(--accent); font: 700 12px/1.5 var(--font-body); }
+  .nm .nm-promo button { width: 48px; border: 0; background: none; color: var(--text); cursor: pointer; }
+  .nm .nm-promo svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .nm .nm-key { margin: 0; text-align: center; }
+  .nm .nm-key a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 12px; color: var(--muted); font: 500 14px var(--font-body); }
+  .nm .nm-full { display: flex; justify-content: center; margin: 16px 0; min-height: 48px; }
+  .nm #view-platforms .page-head .dek { display: none; }
+  .nm #guide { margin-top: 24px; }
+  .nm #view-more { padding-bottom: 8px; }
+  .nm #view-more .nm-title { margin: 20px 0 0; font: 800 28px/1.15 var(--font-display); text-align: center; }
+  .nm #view-more > h3 { margin: 28px 0 8px; font: 800 19px/1.2 var(--font-display); }
+  .nm #view-more > ul { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line-strong); background: var(--surface); }
+  .nm #view-more > ul li + li { border-top: 1px solid var(--line); }
+  .is-app.nm #view-more li:has(.install-link) { display: none; }
+  .nm #view-more > ul :is(a, button) { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 14px; border: 0; background: none; color: var(--text); font: 600 16px/1.35 var(--font-body); text-align: left; text-decoration: none; cursor: pointer; }
+  .nm #view-more > ul span { flex: 1; }
+  .nm #view-more > ul small { display: block; color: var(--muted); font: 400 14px/1.4 var(--font-body); }
+  .nm #view-more > ul svg { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .nm .nm-set + .nm-set { margin-top: 16px; }
+  .nm .nm-set > span { display: block; margin-bottom: 8px; font: 600 15px var(--font-body); }
+  .nm .nm-set > div { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line-strong); }
+  .nm .nm-set button { min-height: 48px; border: 0; background: var(--surface); color: var(--text); font: 600 15px var(--font-body); cursor: pointer; }
+  .nm .nm-set button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+  .nm .site-footer { margin-top: 32px; }
+  .nm .site-footer[hidden] { display: none; }
+  .nm .site-footer .footer-grid > :not(.footer-note) { display: none; }
+  .nm .site-footer .footer-grid { grid-template-columns: 1fr; }
+}
+
+/* ---------- 2. MATERIALS ---------- */
+@media (max-width: 640px) {
+  html.nm { --radius: var(--r-m); --radius-lg: var(--r-l); --ticker-h: 0px; -webkit-tap-highlight-color: transparent; scroll-padding-bottom: 110px; }
+  .nm body { overscroll-behavior-y: none; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .nm :is(button, a, select, summary, label) { touch-action: manipulation; }
+
+  /* Glass: floating navigation and controls only */
+  .nm :is(.nm-nav, .masthead, .nm-stick, .head-suggest, .toast) {
+    background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  }
+  .nm :is(.nm-nav, .head-suggest, .toast) { border: 1px solid var(--glass-edge); box-shadow: var(--glass-shine), var(--glass-shadow); }
+
+  /* Control: a soft capsule. "On" is always the solid ink capsule. */
+  .nm :is(.nm-chip, .nm-league select, .sched-conf select, .ss-team select, .btn, .nm-set > div, .ss-months, .sched-day, .sd-arrow, .search, .fav-btn, .chip) { border-radius: var(--r-full); }
+  .nm :is(.nm-chip, .nm-league select, .sched-conf select) { border-color: transparent; background-color: var(--fill); box-shadow: none; }
+  .nm :is(.nm-chip, .sched-day, .nm-set button)[aria-pressed="true"] { background: var(--fill-on); border-color: transparent; color: var(--fill-on-text); }
+
+  /* Card: solid, softly rounded, for content */
+  .nm :is(.card, .plat, .lg-card, .notice, .team-tile, .mt-card, .w27, .pe, .hero, .verdict, .watch, .sched-item, .mine-bar, .legend, .nw-item, .nm-promo, .st-chip, .ss-row, #view-more > ul, .empty, .faq details, .sh-textbox textarea, .svc) { border-radius: var(--r-l); }
+  .nm :is(.nw-thumb, .nw-thumb img, .sug) { border-radius: var(--r-m); }
+  .nm :is(.ptag, .pill, .access, .ltag, .nw-tag, .event-tag, .live-badge) { border-radius: var(--r-s); }
+  .nm :is(.nm-promo, #view-more > ul) { overflow: hidden; border-color: var(--line); }
+
+  /* Tap area: nothing smaller than 44px */
+  .nm :is(.btn, .legend-cta, .ig-link, .az a) { min-height: var(--tap); }
+  .nm .az a { display: inline-flex; align-items: center; justify-content: center; min-width: var(--tap); border-radius: 50%; }
+
+  /* Press: every control answers the finger right away */
+  .nm :is(.nm-bn svg, .nm-chip, .sched-day, .btn, .card, .plat, .team-tile, .nm-promo, .modal-close, .nm-league select) { transition: transform var(--fast) var(--spring), background-color var(--fast), color var(--fast); }
+  .nm :is(.nm-chip, .sched-day, .btn, .modal-close):active { transform: scale(.95); }
+  .nm :is(.card, .plat, .team-tile, .nm-promo):active { transform: scale(.985); }
+  .nm .nm-bn:active svg { transform: scale(.86); }
+  .nm .srow, .nm #view-more > ul :is(a, button) { transition: background-color var(--fast); }
+  .nm .srow:active, .nm #view-more > ul :is(a, button):active { background: var(--fill); }
+  .nm :is(.nm-nav, .nm-quick, .sched-days, .nm-set) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+
+  /* Screen change: a short fade, never a wait */
+  .nm .view:not([hidden]) { animation: nmIn var(--smooth) var(--spring); }
+  @keyframes nmIn { from { opacity: .2; } }
+
+  /* Sheet: game, team and settings pop-ups */
+  .nm .modal-backdrop { background: rgba(0, 0, 0, .45); }
+  .nm .modal-sheet { max-height: calc(100dvh - env(safe-area-inset-top) - 24px); padding-bottom: env(safe-area-inset-bottom); border: 0; border-radius: var(--r-sheet) var(--r-sheet) 0 0; box-shadow: 0 -8px 40px rgba(0, 0, 0, .3); animation: nmSheet .42s var(--spring); }
+  .nm .modal-sheet::before { content: ""; position: sticky; top: 8px; z-index: 6; display: block; width: 40px; height: 5px; margin: 8px auto -13px; border-radius: var(--r-full); background: rgba(140, 140, 150, .75); }
+  .nm .modal .modal-close.modal-close { width: var(--tap); height: var(--tap); border-radius: 50% !important; border-color: rgba(255, 255, 255, .22); background: rgba(20, 20, 24, .6); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); margin-bottom: -58px; }
+  .nm .m-body { padding-top: var(--s-4); }
+  .nm .m-hero.svc-hero { background: #141418 !important; }
+  .nm .modal .nm-watch { min-height: 52px; }
+  .nm .modal-sheet.is-dragging { transition: none; animation: none; }
+  @keyframes nmSheet { from { transform: translateY(100%); } }
+
+/* ---------- 3. SCREENS ---------- */
+  /* Bottom bar: floating capsule in thumb reach */
+  .nm .nm-nav { left: var(--s-3); right: var(--s-3); bottom: calc(var(--s-3) + max(0px, env(safe-area-inset-bottom) - 14px)); height: 64px; padding: 5px; gap: 0; border-radius: var(--r-full); }
+  .nm .nm-bn { min-width: 0; border-radius: var(--r-full); color: var(--text); transition: background-color var(--smooth) var(--spring), color var(--fast); }
+  .nm .nm-bn[aria-current="page"] { background: var(--accent-tint); color: var(--accent-ink); }
+  .nm .nm-bn[aria-current="page"]::before { display: none; }
+  .nm .nm-count { top: 3px; border-radius: var(--r-full); }
+  .nm .toast { bottom: calc(92px + env(safe-area-inset-bottom)); border-radius: var(--r-full); color: var(--text); }
+  .nm .site-footer { background: none; border-top: 0; margin-top: var(--s-4); }
+
+  /* Header and day bar read as one sheet of glass */
+  .nm .masthead { padding-top: env(safe-area-inset-top); border-bottom-color: transparent; }
+  .nm .masthead:not(:has(~ main .nm-stick)) { border-bottom-color: var(--glass-edge); }
+  .nm .nm-stick { border-bottom-color: var(--glass-edge); }
+  .nm .masthead.nm-away ~ main .nm-stick { padding-top: env(safe-area-inset-top); }
+  .nm .search { background: var(--fill); border-color: transparent; }
+  html.nm[data-theme] :is(.masthead, .nm-stick) { background: var(--glass-bar); }
+  .nm .search input::-webkit-search-cancel-button { display: none; }
+  .nm .sug { border-left: 0; box-shadow: none; }
+  .nm .head-suggest { border-radius: var(--r-l); padding: var(--s-2); background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .nm .nm-stick :is(.sched-day, .sd-arrow) { border-color: transparent; }
+  .nm .nm-stick .sched-day { background: none; }
+  .nm .nm-stick .sched-day[aria-pressed="true"] { background: var(--fill-on); }
+  .nm .nm-stick .sd-arrow { background: var(--glass-solid); }
+
+  /* Games: rows stay flat and dense */
+  .nm .nm-stick { margin-top: 0; }
+  .nm .nm-sched .srow-ch .ptag { display: block; line-height: 24px; max-width: 124px; }
+  .nm .nm-sched .srow-ch .ptag::before { display: inline-block; margin-right: 6px; vertical-align: 1px; }
+  .nm .nm-sched .srow-ch { max-width: 124px; }
+  .nm .nm-promo { margin: var(--s-3) 0; }
+  .nm .nm-promo a { padding: var(--s-3) var(--s-4); }
+
+  .nm .ss-months { overflow: hidden; }
+  .nm .ss-row { border-left-width: 1px; }
+
+  /* Page titles share one style */
+  .nm :is(#view-teams, #view-platforms) .page-head { text-align: center; padding-top: var(--s-5); }
+  .nm :is(#view-teams, #view-platforms) .page-title, .nm #view-more .nm-title { margin: 0; font: 800 28px/1.15 var(--font-display); text-align: center; }
+  .nm :is(#view-teams, #view-platforms) .page-head .dek { display: none; }
+  .nm #view-platforms .page-head .btn { margin: var(--s-3) var(--s-1) 0; }
+  .nm #view-platforms .page-head .btn { padding: 0 13px; font-size: 14px; min-height: var(--tap); }
+  .nm #view-platforms .legend { background: none; box-shadow: none; padding-top: var(--s-3); }
+  .nm #view-more { padding: var(--s-5) var(--edge) var(--s-2); }
+  .nm .nm-set > div { overflow: hidden; padding: 3px; border-color: transparent; background: var(--fill); }
+  .nm .nm-set button { border-radius: var(--r-full); background: none; min-height: var(--tap); }
+}
+@media (max-width: 640px) and (prefers-reduced-motion: reduce) {
+  .nm .view:not([hidden]), .nm .modal-sheet { animation: none !important; }
+  .nm :is(.nm-chip, .sched-day, .btn, .modal-close, .card, .plat, .team-tile, .nm-promo, .nm-bn svg):active { transform: none; }
+}

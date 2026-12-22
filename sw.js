@@ -30,7 +30,7 @@ self.addEventListener("install", (e) => {
     if (!res.ok) throw new Error("home page not available");
     const html = await res.clone().text();
     await save(PAGES, pageKey(new URL("/", location)), res);
-    const files = [...html.matchAll(/(?:src|href)="((?:js\/|styles\.css|assets\/brand\/)[^"]+)"/g)].map((m) => m[1]);
+    const files = [...html.matchAll(/(?:src|href)="((?:js\/|styles\.css|app-ui\.css|assets\/brand\/)[^"]+)"/g)].map((m) => m[1]);
     await Promise.all([...new Set(files)].map(async (f) => {
       try { const r = await fetch(f); if (r.ok) await save(FILES, new URL(f, location).href, r); } catch {}
     }));
