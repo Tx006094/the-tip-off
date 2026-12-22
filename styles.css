@@ -2531,3 +2531,8 @@ button.w27v-row:hover { border-color: color-mix(in srgb, #f97316 55%, transparen
 .install-steps { list-style: none; counter-reset: s; max-width: 380px; margin: 0 auto; padding: 0; text-align: left; }
 .install-steps li { counter-increment: s; display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: start; padding: 12px 0; border-top: 1px solid var(--line); font-size: 16px; line-height: 1.5; }
 .install-steps li::before { content: counter(s); display: grid; place-items: center; width: 28px; height: 28px; background: var(--accent); color: #fff; font: 700 14px var(--font-body); }
+.install-steps li > span { min-width: 0; }
+.ik-row { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; margin-top: 12px; }
+.ik { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line-strong); background: var(--bg); }
+.ik svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ik .f { fill: currentColor; stroke: none; }

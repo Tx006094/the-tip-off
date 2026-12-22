@@ -3793,13 +3793,22 @@
     const ua = navigator.userAgent;
     const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
     const mac = !ios && /Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg|Firefox/.test(ua);
-    const steps = ios ? ["Tap the Share button in your browser. It may be behind the ••• button.", "Scroll down and tap <b>Add to Home Screen</b>.", "Tap <b>Add</b>."]
+    // Safari's layout is the owner's choice and a site can't read it, so show every place Share can be.
+    const key = (d) => `<i class="ik" aria-hidden="true"><svg viewBox="0 0 24 24">${d}</svg></i>`;
+    const kShare = key('<path d="M12 15V3M8 7l4-4 4 4M8 10H5v11h14V10h-3"/>');
+    const kMenu = key('<rect class="f" x="4" y="4" width="9" height="7" rx="1.5"/><path d="M4 15h16M4 20h11"/>');
+    const kDots = key('<circle class="f" cx="5" cy="12" r="2"/><circle class="f" cx="12" cy="12" r="2"/><circle class="f" cx="19" cy="12" r="2"/>');
+    const steps = ios ? [`<b>Open Share.</b> Use the button you see:
+          <span class="ik-row">${kShare}<span><b>Share</b>: tap it.</span></span>
+          <span class="ik-row">${kMenu}<span><b>Lines, by the web address</b>: tap it, then tap <b>Share</b>.</span></span>
+          <span class="ik-row">${kDots}<span><b>Three dots</b>: tap it, then tap <b>Share</b>.</span></span>`,
+        "Tap <b>Add to Home Screen</b>. You may need to scroll down to find it.", "Tap <b>Add</b>."]
       : mac ? ["Click the Share button in Safari's toolbar.", "Click <b>Add to Dock</b>.", "Click <b>Add</b>."]
       : /Android/.test(ua) ? ["Open your browser's menu.", "Tap <b>Add to Home screen</b> or <b>Install app</b>.", "Tap <b>Install</b> or <b>Add</b>."]
       : ["Open this site in Chrome or Edge.", "Open the browser's menu and find <b>Install The Tip-Off</b>. In Chrome it's under <b>Cast, save, and share</b>. In Edge it's under <b>Apps</b>.", "Click <b>Install</b>."];
     openModal(`<div class="qr-wrap install-wrap">
         <img class="install-icon" src="/assets/brand/app-icon-192.png?v=1" width="88" height="88" alt="" />
-        <h2 id="modalTitle" class="qr-title">Add The Tip-Off to your ${ios || /Android/.test(ua) ? "home screen" : "computer"}</h2>
+        <h2 id="modalTitle" class="qr-title">Add <span style="white-space:nowrap">The Tip-Off</span> to your ${ios || /Android/.test(ua) ? "home screen" : "computer"}</h2>
         <p class="qr-sub">It opens full screen like an app. It's free, with nothing to download from a store.</p>
         <ol class="install-steps">${steps.map((s) => `<li><span>${s}</span></li>`).join("")}</ol>
       </div>`, "Add The Tip-Off");
