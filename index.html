@@ -37,6 +37,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="assets/brand/favicon-192.png?v=1" />
   <link rel="icon" type="image/png" sizes="64x64" href="assets/brand/favicon-64.png?v=4" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/brand/apple-touch-icon.png?v=2" />
+  <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://site.api.espn.com" crossorigin />
@@ -45,7 +46,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" /></noscript>
-  <link rel="stylesheet" href="styles.css?v=20261220c" />
+  <link rel="stylesheet" href="styles.css?v=20261222a" />
   <!-- Motion (motion.dev) 14.4.0, MIT. Loads after the page; the site works without it. -->
   <script src="js/vendor/motion-14.4.0.js" defer></script>
 
@@ -198,6 +199,7 @@
         <button type="button" data-region="ca" aria-pressed="false" title="Channels in Canada"><span aria-hidden="true">CA</span><span class="sr-only">Canada</span></button>
       </div>
     </div>
+    <p class="offline-bar" id="offlineBar" role="status" hidden></p>
   </header>
 
   <main id="main" tabindex="-1">
@@ -332,6 +334,7 @@
           <li><a href="#platforms">Streaming services &amp; prices</a></li>
           <li><a href="#guide" data-anchor>How to watch for free</a></li>
           <li><a href="/how-it-works">How The Tip-Off works (video)</a></li>
+          <li class="install-link"><a href="#install" data-install>Install the app</a></li>
         </ul>
       </nav>
       <div class="footer-note">
@@ -374,6 +377,6 @@
   <script src="js/teams-data.js?v=20261113g" defer></script>
   <script src="js/players-data.js?v=20261124a" defer></script>
   <script src="js/news-data.js?v=20261114e" defer></script>
-  <script src="js/app.js?v=20261220c" defer></script>
+  <script src="js/app.js?v=20261222a" defer></script>
 </body>
 </html>

@@ -1,0 +1,23 @@
+{
+  "id": "/",
+  "name": "The Tip-Off",
+  "short_name": "The Tip-Off",
+  "description": "Where to watch every women's basketball game: TV channels, streaming services and which games are free.",
+  "lang": "en-US",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f5f2",
+  "theme_color": "#f6f5f2",
+  "categories": ["sports", "entertainment"],
+  "icons": [
+    { "src": "/assets/brand/app-icon-192.png?v=1", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/brand/app-icon-512.png?v=1", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/brand/app-icon-maskable-512.png?v=1", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "All teams", "url": "/#teams", "icons": [{ "src": "/assets/brand/app-icon-192.png?v=1", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Streaming services", "url": "/#platforms", "icons": [{ "src": "/assets/brand/app-icon-192.png?v=1", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Podcast", "url": "/watch", "icons": [{ "src": "/assets/brand/app-icon-192.png?v=1", "sizes": "192x192", "type": "image/png" }] }
+  ]
+}

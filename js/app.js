@@ -275,7 +275,19 @@
   async function getJSON(url) {
     const r = await fetch(url);
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const saved = Number(r.headers.get("x-saved-at")); // set by sw.js on a saved copy (no connection)
+    if (saved) staleAt = staleAt ? Math.min(staleAt, saved) : saved;
     return r.json();
+  }
+  let staleAt = 0; // when the scores on screen were saved, if they aren't fresh
+  function syncOffline() {
+    const bar = $("#offlineBar"); if (!bar) return;
+    const off = !navigator.onLine;
+    const d = new Date(staleAt), t = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    const when = !staleAt ? "" : dayKey(d) === dayKey(new Date()) ? t : `${d.toLocaleDateString([], { month: "short", day: "numeric" })}, ${t}`;
+    const msg = !off && !staleAt ? "" : `${off ? "You're offline." : "Can't reach live scores."} ${when ? `Showing games and scores saved ${when}.` : "Scores won't update until you reconnect."}`;
+    if (bar.textContent !== msg) bar.textContent = msg;
+    bar.hidden = !msg;
   }
 
   /** Returns { games, failed } — failed is true only if every request failed. */
@@ -1078,7 +1090,7 @@
     return `<div class="nm-quick" role="group" aria-label="Quick filters">${["live", "free", "top25", "mine"].map(chip).join("")}${confSelectHTML()}<button type="button" class="nm-chip" data-share-open>${ICON.share}Share</button></div>`;
   }
   function nmTzHTML() {
-    const t = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    const t = new Date(staleAt || Date.now()).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
     return `<p class="nm-tz">Times in ${esc(tzName())} · Updated ${esc(t)}</p>`;
   }
   function nmPromosHTML(w27, pe) {
@@ -1148,6 +1160,7 @@
       <a href="/watch" data-more-link>Podcast</a>
       <a href="/draft-lottery" data-more-link>2027 Draft</a>
       <button type="button" data-bn="search">Search</button>
+      <button type="button" class="install-link" data-install data-more-link>Add to home screen</button>
     </div>`);
     document.addEventListener("click", (e) => { if (!$("#nmMore").hidden && !e.target.closest("#nmMore, [data-bn='more']")) toggleMore(false); if (e.target.closest("[data-more-link]")) toggleMore(false); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#nmMore").hidden) { toggleMore(false); $("[data-bn='more']").focus(); } });
@@ -3735,8 +3748,11 @@
   state.teams = loadTeams();
   route();
 
+  let lastRefresh = 0;
   async function refreshLive(initial = false) {
+    lastRefresh = Date.now(); staleAt = 0;
     const [{ games, failed }, news] = await Promise.all([loadScoreboards(), initial || !state.news.length ? loadNews() : Promise.resolve(state.news)]);
+    syncOffline();
     if (failed && state.games.some((g) => !g.tba)) return; // keep last good data on a failed refresh
     state.liveFailed = failed;
     state.games = [...games, ...curatedGames()];
@@ -3754,4 +3770,45 @@
     const news = await loadNews();
     if (news.length) { state.news = news; renderTicker(); }
   }, 15 * 60000);
+
+  // ---------- installed app: offline helper, reconnecting, "Add to home screen" ----------
+  addEventListener("offline", syncOffline);
+  addEventListener("online", () => { syncOffline(); if (!state.loading) refreshLive(); });
+  // Phones pause the page in the background, so get fresh scores when someone comes back to it.
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && !state.loading && Date.now() - lastRefresh > 60000) refreshLive(); });
+  if ("serviceWorker" in navigator) {
+    const start = () => {
+      const first = !navigator.serviceWorker.controller;
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+      // First visit: load the games once more through the helper so they're saved for offline.
+      if (first) navigator.serviceWorker.addEventListener("controllerchange", () => { if (!state.loading) refreshLive(); }, { once: true });
+    };
+    if (document.readyState === "complete") start(); else addEventListener("load", start, { once: true });
+  }
+  let installEvent = null;
+  if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) document.documentElement.classList.add("is-app");
+  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvent = e; });
+  addEventListener("appinstalled", () => { installEvent = null; document.documentElement.classList.add("is-app"); toast("The Tip-Off is installed"); });
+  function openInstall() {
+    const ua = navigator.userAgent;
+    const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    const mac = !ios && /Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg|Firefox/.test(ua);
+    const steps = ios ? ["Tap the Share button in your browser. It may be behind the ••• button.", "Scroll down and tap <b>Add to Home Screen</b>.", "Tap <b>Add</b>."]
+      : mac ? ["Click the Share button in Safari's toolbar.", "Click <b>Add to Dock</b>.", "Click <b>Add</b>."]
+      : /Android/.test(ua) ? ["Open your browser's menu.", "Tap <b>Add to Home screen</b> or <b>Install app</b>.", "Tap <b>Install</b> or <b>Add</b>."]
+      : ["Open this site in Chrome or Edge.", "Open the browser's menu and find <b>Install The Tip-Off</b>. In Chrome it's under <b>Cast, save, and share</b>. In Edge it's under <b>Apps</b>.", "Click <b>Install</b>."];
+    openModal(`<div class="qr-wrap install-wrap">
+        <img class="install-icon" src="/assets/brand/app-icon-192.png?v=1" width="88" height="88" alt="" />
+        <h2 id="modalTitle" class="qr-title">Add The Tip-Off to your ${ios || /Android/.test(ua) ? "home screen" : "computer"}</h2>
+        <p class="qr-sub">It opens full screen like an app. It's free, with nothing to download from a store.</p>
+        <ol class="install-steps">${steps.map((s) => `<li><span>${s}</span></li>`).join("")}</ol>
+      </div>`, "Add The Tip-Off");
+  }
+  document.addEventListener("click", async (e) => {
+    if (!e.target.closest?.("[data-install]")) return;
+    e.preventDefault();
+    if (!installEvent) return openInstall();
+    const ev = installEvent; installEvent = null; // the browser allows one use
+    try { await ev.prompt(); } catch { openInstall(); }
+  });
 })();
